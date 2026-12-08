@@ -144,6 +144,15 @@
         @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
         .login-foot { margin-top: 20px; font-size: 0.74rem; color: #98a2b3; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
+        .login-card input.txt { letter-spacing: 0; text-align: left; }
+        .login-msg { margin-top: 12px; font-size: 0.85rem; font-weight: 500; color: #b42318; min-height: 20px; }
+        .login-msg.ok { color: #0f7a46; }
+        .auth-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 0.82rem; }
+        .auth-links a { color: #0f6b4a; text-decoration: none; font-weight: 600; }
+        .auth-links a:hover { text-decoration: underline; }
+        .logout-fab { position: fixed; right: 16px; bottom: 16px; z-index: 50; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-bg); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-md); font-family: var(--font-body); }
+        .logout-fab:hover { border-color: var(--primary); color: var(--primary); }
+
         #appWrapper { display: none; }
 
         /* ============ HEADER ============ */
@@ -459,10 +468,25 @@
     <div class="login-card" id="loginCard">
         <div class="login-logo"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
         <h2>Maur Herbals</h2>
-        <p>Enter password to access the Quotation Maker</p>
-        <input type="password" id="loginPw" placeholder="Password" autocomplete="off" autofocus>
-        <button id="loginBtn">Unlock</button>
-        <div class="login-err" id="loginErr"></div>
+
+        <div id="authForm">
+            <p id="authSub">Log in to use the Quotation Maker</p>
+            <input type="email" id="authEmail" class="txt" placeholder="Email" autocomplete="username">
+            <input type="password" id="authPw" class="txt" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
+            <button id="authBtn">Log in</button>
+            <div class="login-msg" id="authMsg"></div>
+            <div class="auth-links">
+                <a href="#" id="toggleMode">New here? Create account</a>
+                <a href="#" id="forgotLink">Forgot password?</a>
+            </div>
+        </div>
+
+        <div id="pendingBox" style="display:none">
+            <p style="margin-bottom:10px">✅ Your account is created.</p>
+            <p style="margin-bottom:18px"><b>Waiting for approval.</b><br>You can use the calculator once the admin approves your email.<br><span id="pendingEmail" style="font-size:.85rem"></span></p>
+            <button id="pendingLogout">Log out</button>
+        </div>
+
         <div class="login-foot"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Protected · Third Party Manufacturing</div>
     </div>
 </div>
@@ -471,6 +495,7 @@
      APP WRAPPER (hidden until correct password)
      ============================================================ -->
 <div id="appWrapper">
+<button class="logout-fab" id="logoutBtn" type="button">Log out</button>
 <div class="container">
     <header>
         <div class="brand">
@@ -633,55 +658,124 @@
 </div>
 </div><!-- /#appWrapper -->
 
-<script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     // ============================================================
-    // PASSWORD GATE
+    // PASTE YOUR FIREBASE SETTINGS HERE (from Firebase console)
     // ============================================================
-    (function() {
-        const CORRECT_PASSWORD = "9509098122";
-        const STORAGE_KEY = "maur_unlocked";
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8zH7ces0epUoHUUkN7guFp9W6yVm5igs",
+        authDomain: "godmode-23355.firebaseapp.com",
+        projectId: "godmode-23355",
+        storageBucket: "godmode-23355.firebasestorage.app",
+        messagingSenderId: "186955993988",
+        appId: "1:186955993988:web:afbeddacd5d44ce9d683d1"
+    };
 
-        const loginScreen = document.getElementById("loginScreen");
-        const appWrapper = document.getElementById("appWrapper");
-        const loginPw = document.getElementById("loginPw");
-        const loginBtn = document.getElementById("loginBtn");
-        const loginErr = document.getElementById("loginErr");
-        const loginCard = document.getElementById("loginCard");
+    const $ = (id) => document.getElementById(id);
+    const loginScreen = $("loginScreen"), appWrapper = $("appWrapper");
+    const authForm = $("authForm"), pendingBox = $("pendingBox");
+    const emailIn = $("authEmail"), pwIn = $("authPw"), authBtn = $("authBtn");
+    const authMsg = $("authMsg"), authSub = $("authSub"), toggleMode = $("toggleMode");
+    let mode = "login";
 
-        function unlock() {
-            loginScreen.style.display = "none";
-            appWrapper.style.display = "block";
-            sessionStorage.setItem(STORAGE_KEY, "1");
+    function msg(text, ok) { authMsg.textContent = text || ""; authMsg.className = "login-msg" + (ok ? " ok" : ""); }
+    function showLogin() { appWrapper.style.display = "none"; loginScreen.style.display = "flex"; authForm.style.display = "block"; pendingBox.style.display = "none"; }
+    function showPending(email) { appWrapper.style.display = "none"; loginScreen.style.display = "flex"; authForm.style.display = "none"; pendingBox.style.display = "block"; $("pendingEmail").textContent = email || ""; }
+    function showApp() { loginScreen.style.display = "none"; appWrapper.style.display = "block"; }
+
+    // Lock everything first, so nothing shows before we know who this is
+    showLogin();
+
+    if (firebaseConfig.apiKey.startsWith("PASTE")) {
+        msg("Login is not set up yet. Add the Firebase settings in the file.");
+        authBtn.disabled = true;
+    } else {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let unsubDoc = null, stampedLogin = false;
+
+        const friendly = (e) => {
+            const c = (e && e.code) || "";
+            if (c.includes("invalid-email")) return "That email doesn't look right.";
+            if (c.includes("email-already-in-use")) return "This email already has an account. Try logging in.";
+            if (c.includes("weak-password")) return "Password must be at least 6 characters.";
+            if (c.includes("user-disabled")) return "This account has been blocked.";
+            if (c.includes("too-many-requests")) return "Too many tries. Please wait a few minutes.";
+            if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong email or password.";
+            if (c.includes("network")) return "No internet connection.";
+            return "Something went wrong. Please try again.";
+        };
+
+        async function submit() {
+            const email = emailIn.value.trim(), pw = pwIn.value;
+            if (!email || !pw) { msg("Please enter email and password."); return; }
+            authBtn.disabled = true; msg("");
+            try {
+                if (mode === "signup") await createUserWithEmailAndPassword(auth, email, pw);
+                else await signInWithEmailAndPassword(auth, email, pw);
+            } catch (e) { msg(friendly(e)); }
+            authBtn.disabled = false;
         }
+        authBtn.addEventListener("click", submit);
+        [emailIn, pwIn].forEach(el => el.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); }));
 
-        function attemptLogin() {
-            const entered = loginPw.value.trim();
-            if (entered === CORRECT_PASSWORD) {
-                unlock();
-            } else {
-                loginErr.textContent = "❌ Incorrect password. Please try again.";
-                loginErr.classList.add("show");
-                loginCard.classList.remove("shake");
-                void loginCard.offsetWidth; // trigger reflow to restart animation
-                loginCard.classList.add("shake");
-                loginPw.value = "";
-                loginPw.focus();
-            }
-        }
-
-        loginBtn.addEventListener("click", attemptLogin);
-        loginPw.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") attemptLogin();
+        toggleMode.addEventListener("click", (e) => {
+            e.preventDefault();
+            mode = mode === "login" ? "signup" : "login";
+            authBtn.textContent = mode === "login" ? "Log in" : "Create account";
+            authSub.textContent = mode === "login" ? "Log in to use the Quotation Maker" : "Create your account. The admin must approve it before you can use the calculator.";
+            toggleMode.textContent = mode === "login" ? "New here? Create account" : "Already have an account? Log in";
+            pwIn.autocomplete = mode === "login" ? "current-password" : "new-password";
+            msg("");
         });
 
-        // If already unlocked this session, skip login
-        if (sessionStorage.getItem(STORAGE_KEY) === "1") {
-            unlock();
-        } else {
-            setTimeout(() => loginPw.focus(), 300);
-        }
-    })();
+        $("forgotLink").addEventListener("click", async (e) => {
+            e.preventDefault();
+            const email = emailIn.value.trim();
+            if (!email) { msg("Type your email above first, then click Forgot password."); return; }
+            try { await sendPasswordResetEmail(auth, email); msg("Password reset email sent. Check your inbox (and spam).", true); }
+            catch (err) { msg(friendly(err)); }
+        });
 
+        const doLogout = () => signOut(auth);
+        $("logoutBtn").addEventListener("click", doLogout);
+        $("pendingLogout").addEventListener("click", doLogout);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+            stampedLogin = false;
+            if (!user) { showLogin(); return; }
+
+            const ref = doc(db, "users", user.uid);
+            try {
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    await setDoc(ref, { email: user.email, approved: false, createdAt: serverTimestamp(), lastLogin: serverTimestamp() });
+                }
+            } catch (e) {
+                showLogin(); msg("Could not check your account. Please try again."); return;
+            }
+
+            // Live watch: if the admin blocks this person, they are locked out immediately
+            unsubDoc = onSnapshot(ref, (d) => {
+                const data = d.data();
+                if (data && data.approved === true) {
+                    showApp();
+                    if (!stampedLogin) { stampedLogin = true; updateDoc(ref, { lastLogin: serverTimestamp() }).catch(() => {}); }
+                } else {
+                    showPending(user.email);
+                }
+            }, () => { showLogin(); msg("Could not check your account. Please try again."); });
+        });
+    }
+</script>
+
+<script>
     // ============================================================
     // 1. MASTER PRODUCT DATA
     // ============================================================
