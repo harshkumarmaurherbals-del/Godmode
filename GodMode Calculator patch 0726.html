@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maur Herbals · Quotation Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ============ DESIGN TOKENS ============ */
+        :root {
+            --primary: #0f6b4a;
+            --primary-hover: #0b5a3e;
+            --primary-dark: #0a3d2b;
+            --primary-light: #e7f4ee;
+            --primary-glow: rgba(15,107,74,0.18);
+            --accent: #c8a15a;
+            --accent-dark: #8a6a2b;
+            --accent-light: #f8f1e1;
+            --text: #14201a;
+            --text-light: #667085;
+            --bg: #f5f6f4;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --surface-2: #f7f8f6;
+            --border: #e4e7e3;
+            --border-soft: #edefec;
+            --shadow-sm: 0 1px 2px rgba(16,24,20,0.05);
+            --shadow-md: 0 1px 3px rgba(16,24,20,0.06), 0 1px 2px rgba(16,24,20,0.04);
+            --shadow-lg: 0 12px 32px -8px rgba(16,24,20,0.12), 0 2px 6px rgba(16,24,20,0.05);
+            --shadow-glow: 0 0 0 4px var(--primary-glow);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+            --gst-green: #0f7a46;
+            --gst-red: #b42318;
+            --moq-red: #d92d20;
+            --row-hover: #f6faf8;
+            --th-bg: #f7f8f6;
+            --err-bg: #fef3f2;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #2fb582;
+                --primary-hover: #3cc794;
+                --primary-dark: #7fe0b6;
+                --primary-light: rgba(47,181,130,0.14);
+                --primary-glow: rgba(47,181,130,0.25);
+                --accent: #d8b46f;
+                --accent-dark: #e0bd7c;
+                --accent-light: rgba(216,180,111,0.12);
+                --text: #eef2ef;
+                --text-light: #98a39d;
+                --bg: #0c120f;
+                --card-bg: #141c18;
+                --input-bg: #0f1612;
+                --surface-2: #101713;
+                --border: #26322c;
+                --border-soft: #1e2823;
+                --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+                --shadow-md: 0 1px 3px rgba(0,0,0,0.4);
+                --shadow-lg: 0 16px 40px -10px rgba(0,0,0,0.6);
+                --gst-green: #4ade99;
+                --gst-red: #ff8a80;
+                --moq-red: #ff8a80;
+                --row-hover: #18211c;
+                --th-bg: #101713;
+                --err-bg: rgba(217,45,32,0.12);
+            }
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; color-scheme: light dark; }
+        body {
+            font-family: var(--font-body);
+            font-feature-settings: 'cv11', 'ss01';
+            background: var(--bg);
+            background-image:
+                radial-gradient(900px 420px at 12% -8%, rgba(15,107,74,0.08), transparent 60%),
+                radial-gradient(800px 380px at 100% 0%, rgba(200,161,90,0.08), transparent 60%);
+            background-repeat: no-repeat;
+            color: var(--text);
+            line-height: 1.55;
+            font-size: 15px;
+            padding: 28px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        .container { max-width: 1360px; margin: 0 auto; }
+        svg.ic { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* ============ LOGIN ============ */
+        #loginScreen {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            background:
+                radial-gradient(700px 500px at 15% 10%, rgba(200,161,90,0.22), transparent 60%),
+                radial-gradient(800px 600px at 90% 95%, rgba(47,181,130,0.28), transparent 60%),
+                linear-gradient(160deg, #06261a 0%, #0a3d2b 55%, #0f6b4a 100%);
+        }
+        .login-card {
+            background: rgba(255,255,255,0.97);
+            color: #14201a;
+            border-radius: 24px;
+            padding: 44px 40px 32px;
+            width: 100%; max-width: 410px;
+            box-shadow: 0 40px 90px -20px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.4) inset;
+            text-align: center;
+            animation: loginPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+        }
+        @keyframes loginPop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+        .login-logo {
+            width: 64px; height: 64px; margin: 0 auto 22px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #12805a, #0a3d2b);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            box-shadow: 0 12px 28px -6px rgba(15,107,74,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+        }
+        .login-logo svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .login-card h2 { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; color: #0a3d2b; margin-bottom: 6px; letter-spacing: -0.025em; }
+        .login-card p { color: #667085; font-size: 0.92rem; margin-bottom: 26px; }
+        .login-card input {
+            width: 100%; padding: 14px 16px; border: 1px solid #e4e7e3; border-radius: 12px;
+            font-size: 1.02rem; font-family: var(--font-body); text-align: center; letter-spacing: 3px;
+            background: #f7f8f6; color: #14201a; transition: all 0.2s ease;
+        }
+        .login-card input:focus { border-color: #0f6b4a; outline: none; background: #fff; box-shadow: 0 0 0 4px rgba(15,107,74,0.18); }
+        .login-card button {
+            width: 100%; margin-top: 14px; padding: 14px 24px; border: none; border-radius: 12px;
+            background: #0f6b4a; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            font-family: var(--font-body);
+            box-shadow: 0 8px 20px -6px rgba(15,107,74,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+            transition: all 0.2s ease;
+        }
+        .login-card button:hover { background: #0b5a3e; transform: translateY(-1px); }
+        .login-card button:active { transform: none; }
+        .login-err { margin-top: 12px; font-size: 0.85rem; font-weight: 500; color: #b42318; min-height: 20px; opacity: 0; transition: opacity 0.2s; }
+        .login-err.show { opacity: 1; }
+        .login-card.shake { animation: shake 0.4s; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+        .login-foot { margin-top: 20px; font-size: 0.74rem; color: #98a2b3; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+        #appWrapper { display: none; }
+
+        /* ============ HEADER ============ */
+        header {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #06261a 0%, #0a3d2b 50%, #0f6b4a 100%);
+            color: #fff;
+            padding: 26px 32px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+        }
+        header::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+            background-size: 28px 28px;
+            -webkit-mask-image: radial-gradient(500px 220px at 85% 0%, #000, transparent 75%);
+            mask-image: radial-gradient(500px 220px at 85% 0%, #000, transparent 75%);
+        }
+        header::after {
+            content: ''; position: absolute; top: -120px; right: -60px; width: 320px; height: 320px; pointer-events: none;
+            background: radial-gradient(circle, rgba(200,161,90,0.35), transparent 65%);
+        }
+        header > div { position: relative; z-index: 1; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand-mark {
+            width: 48px; height: 48px; border-radius: 14px; flex: none;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.22);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        }
+        .brand-mark svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        header h1 { font-family: var(--font-heading); font-size: 1.55rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.15; color: #fff; }
+        header h1 small {
+            display: block; font-family: var(--font-body); font-size: 0.74rem; font-weight: 500;
+            color: rgba(255,255,255,0.7); margin-top: 6px; letter-spacing: 0.14em; text-transform: uppercase;
+        }
+        .badge-quote {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff; padding: 8px 16px; border-radius: 999px;
+            font-weight: 600; font-size: 0.78rem; letter-spacing: 0.04em;
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        }
+        .badge-quote::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 0 3px rgba(94,234,212,0.25); }
+
+        /* ============ CARDS ============ */
+        .client-card, .bulk-section, .quote-table-wrapper, .summary-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+        }
+        .client-card {
+            padding: 24px 28px; margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 20px;
+        }
+        .client-field { min-width: 0; }
+        .client-field label {
+            display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-light); margin-bottom: 7px;
+        }
+        .client-field input, .client-field select {
+            width: 100%; height: 44px; padding: 0 14px;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.95rem; font-family: var(--font-body);
+            background: var(--input-bg); color: var(--text);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .client-field input::placeholder, .custom-input::placeholder, .product-search::placeholder, #bulkPaste::placeholder, .login-card input::placeholder { color: #9aa4a0; opacity: 1; }
+        .client-field input:hover, .client-field select:hover { border-color: #cfd5d0; }
+        .client-field input:focus, .client-field select:focus { border-color: var(--primary); outline: none; box-shadow: var(--shadow-glow); }
+
+        .bulk-section { padding: 24px 28px; margin-bottom: 20px; position: relative; }
+        .bulk-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+        .bulk-header h3 {
+            color: var(--text); font-family: var(--font-heading); font-size: 1.1rem; font-weight: 650;
+            display: flex; align-items: center; gap: 10px; letter-spacing: -0.015em;
+        }
+        .bulk-header h3 .ic { color: var(--primary); width: 1.25em; height: 1.25em; }
+        .bulk-header h3 span {
+            background: var(--accent-light); color: var(--accent-dark);
+            font-family: var(--font-body); font-size: 0.66rem; font-weight: 600;
+            padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.06em;
+            border: 1px solid rgba(200,161,90,0.35);
+        }
+        .bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ============ BUTTONS ============ */
+        .btn-bulk-parse, .btn-bulk-clear, .add-row-btn, .btn-quote {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            height: 42px; padding: 0 20px; border-radius: 11px;
+            font-size: 0.88rem; font-weight: 600; font-family: var(--font-body);
+            cursor: pointer; border: 1px solid transparent; letter-spacing: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .btn-bulk-parse, .add-row-btn, .btn-quote {
+            background: var(--primary); color: #fff;
+            box-shadow: 0 1px 2px rgba(10,61,43,0.25), 0 6px 14px -6px rgba(15,107,74,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+        }
+        .btn-bulk-parse:hover, .add-row-btn:hover, .btn-quote:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 1px 2px rgba(10,61,43,0.25), 0 10px 20px -6px rgba(15,107,74,0.6), inset 0 1px 0 rgba(255,255,255,0.18); }
+        .btn-bulk-parse:active, .add-row-btn:active, .btn-quote:active { transform: translateY(0); }
+        @media (prefers-color-scheme: dark) { .btn-bulk-parse, .add-row-btn, .btn-quote { color: #04170f; } }
+        .btn-bulk-clear { background: var(--card-bg); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
+        .btn-bulk-clear:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .btn-quote { width: 100%; height: 50px; font-size: 0.95rem; border-radius: 13px; }
+        .add-row-btn { background: var(--card-bg); color: var(--primary); border: 1px dashed var(--primary); box-shadow: none; }
+        .add-row-btn:hover { background: var(--primary-light); color: var(--primary); box-shadow: none; }
+        @media (prefers-color-scheme: dark) { .add-row-btn { color: var(--primary); } }
+
+        .seg { display: inline-flex !important; gap: 2px !important; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; }
+        .seg button { height: 36px; border-radius: 9px; box-shadow: none; border-color: transparent; background: transparent; color: var(--text-light); }
+        .seg button:hover { transform: none; background: var(--primary-light); color: var(--primary); box-shadow: none; }
+        .seg button.btn-bulk-parse { background: var(--card-bg); color: var(--primary); border-color: var(--border); box-shadow: var(--shadow-sm); }
+        @media (prefers-color-scheme: dark) { .seg button.btn-bulk-parse { color: var(--primary); } }
+
+        #bulkPaste {
+            width: 100%; min-height: 128px; padding: 14px 16px;
+            border: 1px dashed #c7cdc8; border-radius: var(--radius-sm);
+            font-size: 0.86rem; font-family: var(--font-mono); line-height: 1.7;
+            background: var(--surface-2); resize: vertical; color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        #bulkPaste:focus { border-color: var(--primary); border-style: solid; outline: none; box-shadow: var(--shadow-glow); background: var(--input-bg); }
+        .bulk-hint { font-size: 0.8rem; color: var(--text-light); margin-top: 12px; line-height: 1.65; }
+        .bulk-hint code {
+            background: var(--primary-light); color: var(--primary-dark);
+            padding: 2px 7px; border-radius: 6px; font-size: 0.76rem; font-weight: 500; font-family: var(--font-mono);
+        }
+
+        /* ============ TABLE ============ */
+        .quote-table-wrapper { padding: 6px 6px 8px; margin-bottom: 16px; overflow-x: auto; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; min-width: 1150px; }
+        th {
+            background: var(--th-bg); color: var(--text-light); font-weight: 600; font-size: 0.7rem;
+            letter-spacing: 0.07em; text-transform: uppercase; padding: 13px 12px; text-align: left;
+            border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        th:first-child { border-top-left-radius: 11px; padding-left: 16px; }
+        th:last-child { border-top-right-radius: 11px; }
+        td { padding: 12px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; transition: background 0.15s ease; }
+        td:first-child { padding-left: 16px; }
+        tbody tr:hover td { background: var(--row-hover); }
+        tbody tr:last-child td { border-bottom: none; }
+        .sr-no { color: var(--text-light); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+        .product-select, .size-select, .product-search {
+            width: 100%; height: 38px; padding: 0 12px;
+            border: 1px solid var(--border); border-radius: 9px;
+            font-size: 0.86rem; font-family: var(--font-body);
+            background: var(--input-bg); color: var(--text); cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .product-search { cursor: text; }
+        .product-select:hover, .size-select:hover { border-color: #cfd5d0; }
+        .product-select:focus, .size-select:focus, .product-search:focus { border-color: var(--primary); outline: none; box-shadow: var(--shadow-glow); }
+        .size-select:disabled { background: var(--surface-2); color: var(--text-light); cursor: not-allowed; opacity: 0.75; }
+
+        .price-cell { font-weight: 600; color: var(--primary); font-size: 0.95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .qty-input {
+            width: 86px; height: 38px; padding: 0 6px;
+            border: 1px solid var(--border); border-radius: 9px;
+            font-size: 0.9rem; text-align: center; font-weight: 600; font-family: var(--font-body);
+            font-variant-numeric: tabular-nums; background: var(--input-bg); color: var(--text);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .qty-input:focus { border-color: var(--primary); outline: none; box-shadow: var(--shadow-glow); }
+        .qty-input.moq-error { border-color: var(--moq-red); background: var(--err-bg); }
+        .qty-input.moq-error:focus { box-shadow: 0 0 0 4px rgba(217,45,32,0.15); }
+        .moq-hint { display: block; font-size: 0.66rem; color: var(--moq-red); font-weight: 600; margin-top: 4px; text-align: center; }
+        .moq-hint.valid { color: var(--gst-green); }
+
+        .line-total { font-weight: 650; color: var(--text); font-size: 0.93rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .gst-tag { display: inline-flex; align-items: center; font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.02em; white-space: nowrap; }
+        .gst-5 { background: rgba(15,122,70,0.10); color: var(--gst-green); box-shadow: inset 0 0 0 1px rgba(15,122,70,0.22); }
+        .gst-18 { background: rgba(180,35,24,0.08); color: var(--gst-red); box-shadow: inset 0 0 0 1px rgba(180,35,24,0.2); }
+
+        .btn-remove {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; background: transparent; border: none; color: #98a2b3;
+            font-size: 1.3rem; cursor: pointer; line-height: 1; border-radius: 9px; transition: all 0.15s ease; font-weight: 500;
+        }
+        .btn-remove:hover { background: var(--err-bg); color: var(--moq-red); }
+
+        .empty-message { text-align: center; color: var(--text-light); padding: 44px 20px; font-size: 0.92rem; }
+
+        /* ============ SUMMARY ============ */
+        .summary-card {
+            padding: 28px; box-shadow: var(--shadow-lg);
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px; position: relative; overflow: hidden;
+        }
+        .summary-left { flex: 2 1 340px; }
+        .summary-right {
+            flex: 1 1 300px; display: flex; flex-direction: column; justify-content: center;
+            background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 14px; padding: 22px;
+        }
+        .summary-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; font-size: 0.92rem; border-bottom: 1px solid var(--border-soft); }
+        .summary-line:last-of-type { border-bottom: none; }
+        .summary-line .label { color: var(--text-light); font-weight: 450; }
+        .summary-line .value { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .summary-line.total {
+            border: none; margin-top: 12px; padding: 16px 18px; border-radius: 12px;
+            background: var(--primary-light); align-items: center;
+        }
+        .summary-line.total .label { color: var(--primary-dark); font-weight: 600; font-size: 0.95rem; }
+        .summary-line.total .value { color: var(--primary-dark); font-weight: 750; font-size: 1.5rem; letter-spacing: -0.02em; }
+
+        .discount-field { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+        .discount-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-light); white-space: nowrap; }
+        .discount-field input {
+            width: 92px; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px;
+            font-size: 0.92rem; font-weight: 600; text-align: center; font-family: var(--font-body);
+            background: var(--input-bg); color: var(--text); transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .discount-field input:focus { border-color: var(--primary); outline: none; box-shadow: var(--shadow-glow); }
+        .discount-field span { color: var(--text-light); font-weight: 600; }
+
+        .note-small { font-size: 0.78rem; color: var(--text-light); margin-top: 16px; line-height: 1.65; }
+        .note-small strong { color: var(--text); font-weight: 600; }
+        .note-small .hl { color: var(--accent-dark); font-weight: 500; }
+
+        /* ============ CUSTOM INPUTS ============ */
+        .custom-input {
+            width: 100%; height: 38px; padding: 0 12px;
+            border: 1px dashed rgba(200,161,90,0.8); border-radius: 9px;
+            font-size: 0.86rem; font-family: var(--font-body);
+            background: var(--accent-light); color: var(--text); transition: all 0.15s ease;
+        }
+        .custom-input:focus { border-color: var(--primary); border-style: solid; outline: none; background: var(--input-bg); box-shadow: var(--shadow-glow); }
+        .custom-label { font-size: 0.62rem; color: var(--accent-dark); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-top: 4px; }
+
+        .price-wrap { display: flex; flex-direction: column; gap: 4px; }
+        .price-display-row { display: flex; align-items: center; gap: 8px; }
+        .btn-price-custom {
+            background: transparent; border: 1px solid var(--border); color: var(--text-light);
+            font-size: 0.66rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+            cursor: pointer; white-space: nowrap; transition: all 0.15s ease; font-family: var(--font-body);
+        }
+        .btn-price-custom:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+        .btn-price-reset { background: none; border: none; color: var(--text-light); font-size: 0.66rem; cursor: pointer; text-decoration: underline; padding: 0; font-family: var(--font-body); }
+        .btn-price-reset:hover { color: var(--primary); }
+
+        /* ============ FEEDBACK ============ */
+        .parse-feedback { margin-top: 14px; padding: 12px 16px; border-radius: 11px; font-size: 0.85rem; font-weight: 500; display: none; line-height: 1.55; animation: slideDown 0.25s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .parse-feedback.success { background: rgba(15,122,70,0.09); color: var(--gst-green); border: 1px solid rgba(15,122,70,0.25); display: block; }
+        .parse-feedback.warning { background: rgba(200,140,20,0.10); color: #92600a; border: 1px solid rgba(200,140,20,0.3); display: block; }
+        .parse-feedback.error { background: var(--err-bg); color: var(--gst-red); border: 1px solid rgba(180,35,24,0.25); display: block; }
+        @media (prefers-color-scheme: dark) { .parse-feedback.warning { color: #f2c46d; } }
+
+        /* ============ BUDGET BUILDER ============ */
+        #budgetBuilder {
+            background:
+                radial-gradient(520px 200px at 100% 0%, rgba(200,161,90,0.12), transparent 70%),
+                var(--card-bg);
+            border: 1px solid var(--border);
+        }
+        #budgetBuilder .bulk-header h3 .ic { color: var(--accent-dark); }
+        #budgetBuilder p { color: var(--text-light); font-size: 0.9rem; }
+
+
+        #clientPaste {
+            width: 100%; padding: 14px 16px; border: 1px dashed #c7cdc8; border-radius: var(--radius-sm);
+            font-size: 0.86rem; font-family: var(--font-mono); line-height: 1.7; background: var(--surface-2);
+            resize: vertical; color: var(--text); transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        #clientPaste:focus { border-color: var(--primary); border-style: solid; outline: none; box-shadow: var(--shadow-glow); background: var(--input-bg); }
+        .client-field input.just-filled { border-color: var(--primary); background: var(--primary-light); animation: fillFlash 1.6s ease forwards; }
+        @keyframes fillFlash { from { box-shadow: 0 0 0 4px var(--primary-glow); } to { box-shadow: 0 0 0 0 transparent; background: var(--input-bg); border-color: var(--border); } }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            body { padding: 12px; font-size: 14px; }
+            header { padding: 20px; border-radius: 16px; }
+            header h1 { font-size: 1.25rem; }
+            .client-card, .bulk-section, .summary-card { padding: 18px; }
+            th, td { padding: 10px 8px; font-size: 0.78rem; }
+            .qty-input { width: 70px; }
+            .login-card { padding: 34px 24px 26px; }
+            .summary-line.total .value { font-size: 1.25rem; }
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { max-width: none; }
+            .bulk-section, #clientPasteSection, .add-row-btn, .btn-remove, .btn-price-custom,
+            .client-card, .quote-table-wrapper .empty-message,
+            #budgetBuilder, .btn-quote, .discount-field { display: none !important; }
+            header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .summary-card { box-shadow: none; border: 1px solid #ccc; }
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { opacity: 0.4; }
+        ::selection { background: rgba(15,107,74,0.22); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c7cdc8; border-radius: 10px; border: 2px solid var(--bg); }
+        ::-webkit-scrollbar-thumb:hover { background: #a9b1ac; }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN SCREEN
+     ============================================================ -->
+<div id="loginScreen">
+    <div class="login-card" id="loginCard">
+        <div class="login-logo"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+        <h2>Maur Herbals</h2>
+        <p>Enter password to access the Quotation Maker</p>
+        <input type="password" id="loginPw" placeholder="Password" autocomplete="off" autofocus>
+        <button id="loginBtn">Unlock</button>
+        <div class="login-err" id="loginErr"></div>
+        <div class="login-foot"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Protected · Third Party Manufacturing</div>
+    </div>
+</div>
+
+<!-- ============================================================
+     APP WRAPPER (hidden until correct password)
+     ============================================================ -->
+<div id="appWrapper">
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+            <h1>MAUR HERBALS <small>Third Party Manufacturing · Quotation</small></h1>
+        </div>
+        <div class="badge-quote">Quotation Maker</div>
+    </header>
+
+    <!-- CLIENT QUICK PASTE -->
+    <div class="bulk-section" id="clientPasteSection">
+        <div class="bulk-header">
+            <h3><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> Paste Client Details <span>Auto Fill</span></h3>
+            <div class="bulk-actions">
+                <button class="btn-bulk-parse" id="clientFillBtn" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Fill Details</button>
+                <button class="btn-bulk-clear" id="clientClearBtn" type="button">Clear</button>
+            </div>
+        </div>
+        <textarea id="clientPaste" style="min-height:104px;" placeholder="Paste client details here, e.g.&#10;SHREE ENTERPRISE&#10;Mobile: 9876543210&#10;GSTIN: 06ABCDE1234F1Z5&#10;Address: Plot No. 45, Industrial Area, Bahadurgarh, Haryana - 124507"></textarea>
+        <div class="bulk-hint">Name, phone, GSTIN, address and station are filled automatically. Fields you don't paste are left as they are. Quotation No. is never touched.</div>
+        <div class="parse-feedback" id="clientFeedback"></div>
+    </div>
+
+    <div class="client-card">
+        <div class="client-field">
+            <label>Client Name</label>
+            <input type="text" id="clientName" placeholder="e.g. GreenLeaf Organics" autocomplete="off">
+        </div>
+        <div class="client-field">
+            <label>Phone Number</label>
+            <input type="tel" id="clientPhone" placeholder="e.g. +91 98765 43210" autocomplete="off">
+        </div>
+        <div class="client-field">
+            <label>Client Address</label>
+            <input type="text" id="clientAddress" placeholder="Full billing / shipping address" autocomplete="off">
+        </div>
+        <div class="client-field">
+            <label>Client GSTIN / UIN</label>
+            <input type="text" id="clientGstin" placeholder="GSTIN (optional)" autocomplete="off">
+        </div>
+        <div class="client-field">
+            <label>Station / City</label>
+            <input type="text" id="clientStation" placeholder="e.g. Kolkata" autocomplete="off">
+        </div>
+        <div class="client-field">
+            <label>Quotation No.</label>
+            <input type="text" id="quotationNo" placeholder="Enter quotation number" autocomplete="off">
+        </div>
+    </div>
+
+    <!-- BULK PASTE SECTION -->
+    <div class="bulk-section">
+        <div class="bulk-header">
+            <h3><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg> Paste Custom List <span>Bulk Entry</span></h3>
+            <div class="bulk-actions">
+                <button class="btn-bulk-parse" id="bulkParseBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Build Quotation</button>
+                <button class="btn-bulk-clear" id="bulkClearBtn">Clear</button>
+            </div>
+        </div>
+        <textarea id="bulkPaste" placeholder="Paste lines in either format:&#10;&#10;Format A (price after @, qty after product):&#10;100gm aloevera gel @26 500pcs&#10;&#10;Format B (price after colon, qty on separate line):&#10;15ml lip serum (ceramide) : 55/-&#10;100gm rice water + 3% niacinamide toner : 40/-&#10;200pcs each"></textarea>
+        <div class="bulk-hint">
+            Handles both <code>@26 500pcs</code> and <code>: 55/-</code> with a trailing <code>200pcs each</code> line.
+            GST: 5% for shampoo, hair oil &amp; soap; 18% for everything else (auto‑detected from product name).
+        </div>
+        <div class="parse-feedback" id="parseFeedback"></div>
+    </div>
+
+    <div class="quote-table-wrapper">
+        <table id="quoteTable">
+            <thead>
+                <tr>
+                    <th style="width:28px;">#</th>
+                    <th style="min-width:250px;">Product Name</th>
+                    <th style="min-width:120px;">Size</th>
+                    <th style="min-width:130px;">Price (₹)</th>
+                    <th style="min-width:95px;">MOQ (pcs)</th>
+                    <th style="min-width:110px;">Line Total (₹)</th>
+                    <th style="min-width:65px;">GST</th>
+                    <th style="width:40px;"></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-message" id="emptyMessage" style="display:none;">No products added yet. Click "+ Add Product" below or paste a list above.</div>
+    </div>
+
+    <div style="display:flex; justify-content: flex-start; margin-bottom: 24px;">
+        <button class="add-row-btn" id="addRowBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add Product</button>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-left">
+            <div class="summary-line">
+                <span class="label">Subtotal (excl. GST & discount)</span>
+                <span class="value" id="subtotalDisplay">₹0.00</span>
+            </div>
+            <div class="summary-line">
+                <span class="label">Discount (%)</span>
+                <span class="value" id="discountDisplay">0%</span>
+            </div>
+            <div class="summary-line">
+                <span class="label">Discount Amount</span>
+                <span class="value" id="discountAmountDisplay">₹0.00</span>
+            </div>
+            <div class="summary-line">
+                <span class="label">Taxable Amount (after discount)</span>
+                <span class="value" id="taxableDisplay">₹0.00</span>
+            </div>
+            <div class="summary-line">
+                <span class="label">GST 5% (Shampoo, Hair Oil, Soap)</span>
+                <span class="value" id="gst5Display">₹0.00</span>
+            </div>
+            <div class="summary-line">
+                <span class="label">GST 18% (All other products)</span>
+                <span class="value" id="gst18Display">₹0.00</span>
+            </div>
+            <div class="summary-line total">
+                <span class="label">Grand Total (incl. GST)</span>
+                <span class="value" id="grandTotalDisplay">₹0.00</span>
+            </div>
+            <div class="discount-field">
+                <label>Discount:</label>
+                <input type="number" id="discountInput" value="0" min="0" max="100" step="0.1">
+                <span>%</span>
+            </div>
+        </div>
+        <div class="summary-right">
+            <button class="btn-quote" id="generateQuoteBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg> Generate Quotation</button>
+            <div class="note-small">
+                Prices exclusive of transport &amp; outer box. GST as per category (5% on Shampoo, Hair Oil, Soap; 18% on others).
+                <strong>MOQ:</strong> 200 pcs (Soap: 500 pcs). Qty steps in multiples of 50.
+                <br><span class="hl">Use "Custom" in any field for full control. Discount applies before GST.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bulk-section" id="budgetBuilder" style="margin-top:32px;">
+        <div class="bulk-header">
+            <h3><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> Target Budget Quotation <span>Auto Build</span></h3>
+        </div>
+        <p style="color:var(--text-light);margin-bottom:16px;line-height:1.6;">Enter the amount your customer wants to spend. The builder will choose products and quantities from the catalogue, then calculate the discount needed to reach the target.</p>
+        <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="client-field" style="flex:1 1 220px;min-width:200px;">
+                <label for="targetAmount">Customer's Target Amount (₹)</label>
+                <input type="number" id="targetAmount" min="1" step="0.01" placeholder="e.g. 50000">
+            </div>
+            <div class="client-field" style="flex:1 1 190px;">
+                <label for="targetMoq">Preferred MOQ / Qty per product (pcs)</label>
+                <input type="number" id="targetMoq" min="200" step="50" value="200">
+            </div>
+            <div class="seg" style="flex:0 1 auto;">
+                <button type="button" id="targetExclGst" class="btn-bulk-parse" aria-pressed="true">Without GST</button>
+                <button type="button" id="targetInclGst" class="btn-bulk-clear" aria-pressed="false">With GST</button>
+            </div>
+            <button type="button" id="buildTargetQuote" class="btn-quote" style="width:auto;margin:0;padding:0 28px;">Build to Target</button>
+        </div>
+        <div class="parse-feedback" id="targetFeedback"></div>
+        <div class="bulk-hint">Without GST: the target is the discounted taxable amount, and GST is added on top. With GST: the target is the final payable total including GST. Quantities are adjusted in 50-piece steps to approach the target; the catalogue MOQ is always respected (normally 200 pcs, soap 500 pcs). If that quantity cannot reach your target before discount, increase the preferred quantity. First preference is Aloe Vera Gel 100–200GM, Face Wash 100, Toner 100, Shampoo 200–300, Body Lotion 100–200GM, Sunscreen SPF 100GM, Scrub 100GM, and Face Serum 30ML; other catalogue products are secondary. It balances a close target amount with a low suggested discount. Discount is applied before GST.</div>
+    </div>
+</div>
+</div><!-- /#appWrapper -->
+
+<script>
+    // ============================================================
+    // PASSWORD GATE
+    // ============================================================
+    (function() {
+        const CORRECT_PASSWORD = "9509098122";
+        const STORAGE_KEY = "maur_unlocked";
+
+        const loginScreen = document.getElementById("loginScreen");
+        const appWrapper = document.getElementById("appWrapper");
+        const loginPw = document.getElementById("loginPw");
+        const loginBtn = document.getElementById("loginBtn");
+        const loginErr = document.getElementById("loginErr");
+        const loginCard = document.getElementById("loginCard");
+
+        function unlock() {
+            loginScreen.style.display = "none";
+            appWrapper.style.display = "block";
+            sessionStorage.setItem(STORAGE_KEY, "1");
+        }
+
+        function attemptLogin() {
+            const entered = loginPw.value.trim();
+            if (entered === CORRECT_PASSWORD) {
+                unlock();
+            } else {
+                loginErr.textContent = "❌ Incorrect password. Please try again.";
+                loginErr.classList.add("show");
+                loginCard.classList.remove("shake");
+                void loginCard.offsetWidth; // trigger reflow to restart animation
+                loginCard.classList.add("shake");
+                loginPw.value = "";
+                loginPw.focus();
+            }
+        }
+
+        loginBtn.addEventListener("click", attemptLogin);
+        loginPw.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") attemptLogin();
+        });
+
+        // If already unlocked this session, skip login
+        if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+            unlock();
+        } else {
+            setTimeout(() => loginPw.focus(), 300);
+        }
+    })();
+
+    // ============================================================
+    // 1. MASTER PRODUCT DATA
+    // ============================================================
+    const PRODUCTS = [
+        ...[
+            "Aloe Vera Gel without Fragrance", "Aloe Vera Gel with Fragrance", "Aloe Vera Gel Colored with Fragrance",
+            "Gel with Cucumber Extract", "Gel with Turmeric Extract", "Gel with Papaya Extract",
+            "Gel with Neem Tulsi Extract", "Gel with Tulsi Extract", "Gel with Rose Extract",
+            "Gel with Vitamin C Lime Extract", "Gel with Orange Peel Extract", "Gel with Green Tea Extract",
+            "Gel with Blue Diamond", "Gel with Tea Tree Extract", "Gel with Haldi Chandan Extract",
+            "Gel with Kiwi Extract", "Gel with Peach Extract", "Gel with Peppermint Extract",
+            "Gel with Sandalwood / Chandan Extract", "Gel with Kesar Chandan Extract", "Gel with Saffron / Kesar Extract"
+        ].map(name => ({
+            name, category: "Aloe Vera Gel",
+            sizes: [{ size: "100GM", price: 29 }, { size: "200GM", price: 43 }, { size: "300GM", price: 55 }, { size: "500GM", price: 80 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Arnica Conditioning Shampoo", "Aloe Vera / Neem Conditioning Shampoo", "Fruit Conditioning Shampoo",
+            "Green Apple Conditioning Shampoo", "Pearl White Conditioning Shampoo", "Milk Protein Conditioning Shampoo",
+            "Red Wine Conditioning Shampoo", "Tea Tree Conditioning Shampoo", "Red Onion Conditioning Shampoo",
+            "Rice Bran Conditioning Shampoo", "Egg Protein Conditioning Shampoo"
+        ].map(name => ({
+            name, category: "Shampoo",
+            sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 97 }],
+            gstRate: 5, moq: 200
+        })),
+        { name: "Keratin Shampoo", category: "Shampoo", sizes: [{ size: "100GM", price: 58 }, { size: "200GM", price: 70 }, { size: "300GM", price: 85 }, { size: "500GM", price: 112 }], gstRate: 5, moq: 200 },
+        ...[
+            "Aloe Vera Hair Smooth Silk Conditioner", "Vitamin E Hair Smooth Silk Conditioner", "Grapefruit Hair Smooth Silk Conditioner"
+        ].map(name => ({
+            name, category: "Hair Conditioner",
+            sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 97 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Amla Hair Oil", "Jasmine Hair Oil", "Almond Hair Oil", "Onion Hair Oil", "Herbal Hair Oil"
+        ].map(name => ({
+            name, category: "Hair Oil",
+            sizes: [{ size: "100GM", price: 60 }, { size: "200GM", price: 75 }, { size: "300GM", price: 89 }, { size: "500GM", price: 118 }],
+            gstRate: 5, moq: 200
+        })),
+        ...[
+            "Plain Body Lotion", "Almond Honey Body Lotion", "Aloe Vera Body Lotion", "Fruit Body Lotion", "Rose Body Lotion", "Lavender Body Lotion"
+        ].map(name => ({
+            name, category: "Body Lotion",
+            sizes: [{ size: "100GM", price: 44 }, { size: "200GM", price: 56 }, { size: "300GM", price: 71 }, { size: "500GM", price: 98 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Almond Honey Moisturizing Cream", "Aloe Vera Moisturizing Cream", "Fruit Moisturizing Cream",
+            "Rose Moisturizing Cream", "Lavender Moisturizing Cream", "Vitamin-C Nourishing Moisturizing Cream"
+        ].map(name => ({
+            name, category: "Moisturizing Cream",
+            sizes: [{ size: "100GM", price: 44 }, { size: "200GM", price: 56 }, { size: "300GM", price: 71 }, { size: "500GM", price: 98 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Sunscreen SPF 30", "Sunscreen SPF 50", "Day Cream", "Night Cream", "Detan Cream",
+            "Clove Neem Anti Acne Cream", "Tea Tree Anti Acne Cream", "Turmeric Anti Acne Cream"
+        ].map(name => ({
+            name, category: "Creams",
+            sizes: [{ size: "100GM", price: 47 }, { size: "200GM", price: 68 }, { size: "300GM", price: 80 }, { size: "500GM", price: 107 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Aloe Vera Cold Cream", "Vitamin-C Cold Cream"
+        ].map(name => ({
+            name, category: "Creams",
+            sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 96 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Aloe Vera Face Wash", "Neem Aloe Vera Face Wash", "Lemon Face Wash", "Tea Tree Face Wash",
+            "Turmeric Face Wash", "Vitamin E Face Wash", "Green Tea Face Wash", "Charcoal Face Wash",
+            "Multani Mitti Face Wash"
+        ].map(name => ({
+            name, category: "Face Wash",
+            sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 97 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Lemon & Lime Shower Gel", "Menthol Cool Shower Gel", "Floral Shower Gel",
+            "Lemon & Lime Body Wash", "Menthol Cool Body Wash", "Floral Body Wash", "Body Wash with Beads"
+        ].map(name => ({
+            name, category: "Shower Gel Body Wash",
+            sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 97 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Skin Whitening Scrub (Kesar Chandan)", "Charcoal Scrub", "Dead Cell Removing Scrub (Jojoba)",
+            "Strawberry Body Scrub", "Vitamin-C Body Scrub", "Coffee Body Scrub", "Orange Peel Scrub", "Papaya Face & Body Scrub"
+        ].map(name => ({
+            name, category: "Scrubs",
+            sizes: [{ size: "100GM", price: 41 }, { size: "200GM", price: 54 }, { size: "300GM", price: 71 }, { size: "500GM", price: 97 }],
+            gstRate: 18, moq: 200
+        })),
+        { name: "Hand Wash with Aloe Vera", category: "Hand Wash", sizes: [{ size: "100GM", price: 43 }, { size: "200GM", price: 55 }, { size: "300GM", price: 70 }, { size: "500GM", price: 97 }], gstRate: 18, moq: 200 },
+        ...[
+            "Rose Water", "Rose Toner", "Rice Water Toner"
+        ].map(name => ({
+            name, category: "Rose Water Toner",
+            sizes: [{ size: "100GM", price: 37 }, { size: "200GM", price: 48 }, { size: "300GM", price: 61 }, { size: "500GM", price: 84 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "10% Vitamin-C Oil Base Serum", "10% Vitamin-C Water Base Serum", "5% Niacinamide Serum", "1% Hyaluronic Serum"
+        ].map(name => {
+            const base = name.includes("Hyaluronic") ? 83 : 76;
+            const high = name.includes("Hyaluronic") ? 122 : 111;
+            return {
+                name, category: "Face Serum",
+                sizes: [{ size: "30ML", price: base }, { size: "50ML", price: high }],
+                gstRate: 18, moq: 200
+            };
+        }),
+        ...[
+            "Jasmine Room Spray", "Lavender Room Spray", "Lemon Room Spray", "Rose Room Spray", "Sandalwood Room Spray"
+        ].map(name => ({
+            name, category: "Room Spray",
+            sizes: [{ size: "270ML", price: 64 }],
+            gstRate: 18, moq: 200
+        })),
+        ...[
+            "Aloe Vera Soap", "Orange Soap", "Menthol Cooling Soap", "Lemon Soap", "Charcoal Soap",
+            "Tea Tree Soap", "Green Tea Soap", "Vitamin E Milk Soap", "Glycerin Soap", "Rose Soap", "Scrub Soap"
+        ].map(name => ({
+            name, category: "Handmade Soap",
+            sizes: [{ size: "100GM", price: 29 }],
+            gstRate: 5, moq: 500
+        })),
+        { name: "Vit E Hair Serum", category: "Hair Serum", sizes: [{ size: "50ML", price: 70 }, { size: "100ML", price: 111 }], gstRate: 18, moq: 200 }
+    ];
+
+    const priceLookup = {};
+    PRODUCTS.forEach(p => {
+        p.sizes.forEach(s => {
+            priceLookup[`${p.name}||${s.size}`] = { price: s.price, gstRate: p.gstRate, moq: p.moq, category: p.category };
+        });
+    });
+
+    const productNames = [...new Set(PRODUCTS.map(p => p.name))].sort();
+
+    const GENERIC_OPTIONS = [
+        { label: "Aloe Vera Gel (Any Variant)", category: "Aloe Vera Gel" },
+        { label: "Conditioning Shampoo (Any Variant)", category: "Shampoo" },
+        { label: "Hair Conditioner (Any Variant)", category: "Hair Conditioner" },
+        { label: "Hair Oil (Any Variant)", category: "Hair Oil" },
+        { label: "Body Lotion (Any Variant)", category: "Body Lotion" },
+        { label: "Moisturizing Cream (Any Variant)", category: "Moisturizing Cream" },
+        { label: "Creams (Any Variant)", category: "Creams" },
+        { label: "Face Wash (Any Variant)", category: "Face Wash" },
+        { label: "Shower Gel / Body Wash (Any Variant)", category: "Shower Gel Body Wash" },
+        { label: "Scrubs (Any Variant)", category: "Scrubs" },
+        { label: "Hand Wash (Any Variant)", category: "Hand Wash" },
+        { label: "Rose Water / Toner (Any Variant)", category: "Rose Water Toner" },
+        { label: "Face Serum (Any Variant)", category: "Face Serum" },
+        { label: "Room Spray (Any Variant)", category: "Room Spray" },
+        { label: "Handmade Soap (Any Variant)", category: "Handmade Soap" },
+        { label: "Hair Serum (Any Variant)", category: "Hair Serum" }
+    ];
+
+    const genericLookup = {};
+    GENERIC_OPTIONS.forEach(g => {
+        const rep = PRODUCTS.find(p => p.category === g.category);
+        if (rep) genericLookup[g.label] = rep;
+    });
+
+    // Target-budget quotation builder
+    const TARGET_PRODUCT_PREFERENCES = [
+        { label: 'Aloe Vera Gel 100–200GM', category: 'Aloe Vera Gel', sizes: ['100GM', '200GM'] },
+        { label: 'Face Wash 100', category: 'Face Wash', sizes: ['100ML', '100GM'] },
+        { label: 'Toner 100', category: 'Rose Water Toner', sizes: ['100ML', '100GM'] },
+        { label: 'Shampoo 200–300', category: 'Shampoo', sizes: ['200ML', '300ML', '200GM', '300GM'] },
+        { label: 'Body Lotion 100–200GM', category: 'Body Lotion', sizes: ['100GM', '200GM'] },
+        { label: 'SPF 100GM', category: 'Creams', names: ['Sunscreen SPF 30', 'Sunscreen SPF 50'], sizes: ['100GM'] },
+        { label: 'Scrub 100GM', category: 'Scrubs', sizes: ['100GM'] },
+        { label: 'Face Serum 30ML', category: 'Face Serum', sizes: ['30ML'] }
+    ];
+    function matchesTargetPreference(product, size, pref) {
+        return product.category === pref.category && pref.sizes.includes(size) && (!pref.names || pref.names.includes(product.name));
+    }
+    let targetTaxMode = 'excl';
+    const targetAmountInput = document.getElementById('targetAmount');
+    const targetMoqInput = document.getElementById('targetMoq');
+    const targetExclBtn = document.getElementById('targetExclGst');
+    const targetInclBtn = document.getElementById('targetInclGst');
+    const targetFeedback = document.getElementById('targetFeedback');
+    function setTargetTaxMode(mode) {
+        targetTaxMode = mode;
+        targetExclBtn.className = mode === 'excl' ? 'btn-bulk-parse' : 'btn-bulk-clear';
+        targetInclBtn.className = mode === 'incl' ? 'btn-bulk-parse' : 'btn-bulk-clear';
+        targetExclBtn.setAttribute('aria-pressed', String(mode === 'excl'));
+        targetInclBtn.setAttribute('aria-pressed', String(mode === 'incl'));
+    }
+    targetExclBtn.addEventListener('click', () => setTargetTaxMode('excl'));
+    targetInclBtn.addEventListener('click', () => setTargetTaxMode('incl'));
+
+    function buildToTarget() {
+        const target = Number(targetAmountInput.value);
+        targetFeedback.className = 'parse-feedback';
+        targetFeedback.textContent = '';
+        if (!Number.isFinite(target) || target <= 0) {
+            targetFeedback.className = 'parse-feedback warning';
+            targetFeedback.textContent = 'Enter a target amount greater than ₹0.';
+            return;
+        }
+        const preferredQtyRaw = Number(targetMoqInput.value);
+        if (!Number.isFinite(preferredQtyRaw) || preferredQtyRaw < 1) {
+            targetFeedback.className = 'parse-feedback warning';
+            targetFeedback.textContent = 'Enter a preferred quantity per product (pcs), for example 200 or 500.';
+            return;
+        }
+        const preferredQty = Math.max(200, Math.round(preferredQtyRaw / 50) * 50);
+        targetMoqInput.value = preferredQty;
+        const choices = PRODUCTS.flatMap(p => p.sizes.map(z => ({
+            name: p.name, category: p.category, size: z.size, price: z.price, gstRate: p.gstRate, moq: p.moq,
+            grossFactor: 1 + p.gstRate / 100
+        })));
+        const preferredGroups = TARGET_PRODUCT_PREFERENCES.map(pref => ({
+            pref,
+            choices: choices.filter(c => {
+                const product = PRODUCTS.find(p => p.name === c.name);
+                return product && matchesTargetPreference(product, c.size, pref);
+            })
+        })).filter(group => group.choices.length);
+        const fallbackChoices = choices.filter(c => !preferredGroups.some(g => g.choices.some(pc => pc.name === c.name && pc.size === c.size)));
+        let best = null;
+        const maxRows = Math.min(8, preferredGroups.length);
+        for (let attempt = 0; attempt < 10000; attempt++) {
+            const rowCount = Math.min(maxRows, 3 + Math.floor(Math.random() * Math.max(1, maxRows - 2)));
+            const picked = [];
+            const used = new Set();
+            const shuffledGroups = [...preferredGroups].sort(() => Math.random() - 0.5);
+            for (const group of shuffledGroups.slice(0, rowCount)) {
+                const c = group.choices[Math.floor(Math.random() * group.choices.length)];
+                const key = c.name + '|' + c.size;
+                if (!used.has(key)) { used.add(key); picked.push(c); }
+            }
+            if (picked.length < rowCount && fallbackChoices.length) {
+                const c = fallbackChoices[Math.floor(Math.random() * fallbackChoices.length)];
+                const key = c.name + '|' + c.size;
+                if (!used.has(key)) picked.push(c);
+            }
+            if (!picked.length) continue;
+            let subtotal = 0, gst = 0;
+            const lines = [];
+            for (const c of picked) {
+                // Scale each selected line toward the target instead of freezing every line at the preferred MOQ.
+                // Quantities remain in 50-piece steps and never fall below the catalogue MOQ.
+                const baseQty = Math.max(c.moq, preferredQty);
+                const targetQty = target / Math.max(1, picked.reduce((sum, item) => sum + item.price, 0));
+                const qty = Math.max(c.moq, Math.round(Math.max(baseQty, targetQty) / 50) * 50);
+                const line = c.price * qty;
+                subtotal += line; gst += line * c.gstRate / 100;
+                lines.push({...c, qty});
+            }
+            // Try nearby quantity steps around the target for a tighter fit with less discount.
+            const unitBasis = lines.reduce((sum, item) => sum + item.price * (targetTaxMode === 'incl' ? item.grossFactor : 1), 0);
+            if (unitBasis > 0) {
+                const currentQtySum = lines.reduce((sum, item) => sum + item.qty, 0);
+                const targetScale = target / Math.max(1, subtotal + (targetTaxMode === 'incl' ? gst : 0));
+                const scaled = lines.map(item => ({...item, qty: Math.max(item.moq, Math.round((item.qty * targetScale) / 50) * 50)}));
+                let tunedSub = 0, tunedGst = 0;
+                scaled.forEach(item => { const v = item.price * item.qty; tunedSub += v; tunedGst += v * item.gstRate / 100; });
+                if (Math.abs((targetTaxMode === 'incl' ? tunedSub + tunedGst : tunedSub) - target) < Math.abs((targetTaxMode === 'incl' ? subtotal + gst : subtotal) - target)) {
+                    lines.splice(0, lines.length, ...scaled); subtotal = tunedSub; gst = tunedGst;
+                }
+            }
+            const preDiscountTargetBasis = targetTaxMode === 'incl' ? subtotal + gst : subtotal;
+            if (preDiscountTargetBasis < target) continue;
+            const discountPct = (1 - target / preDiscountTargetBasis) * 100;
+            if (discountPct < -0.000001 || discountPct > 99.999) continue;
+            const score = discountPct + lines.length * 0.2;
+            if (!best || score < best.score) best = {lines, subtotal, gst, preDiscountTargetBasis, discountPct, score};
+            if (discountPct <= 4 && lines.length >= 3) break;
+        }
+        if (!best) {
+            targetFeedback.className = 'parse-feedback warning';
+            targetFeedback.textContent = `Could not reach ₹${target.toFixed(2)} with products kept at your preferred quantity of ${preferredQty} pcs. Increase the preferred quantity (or lower the target) and try again. Catalogue minimums still apply, so soap may require 500 pcs.`;
+            return;
+        }
+        tableBody.innerHTML = '';
+        best.lines.forEach(item => createCustomRow(item.name, item.size, item.price, item.qty));
+        updateSrNumbers();
+        const roundedDiscount = Math.max(0, Math.min(100, best.discountPct));
+        discountInput.value = roundedDiscount.toFixed(4);
+        recalcSummary();
+        const rows = tableBody.querySelectorAll('tr');
+        let sub = 0, gst5 = 0, gst18 = 0;
+        rows.forEach(row => {
+            const q = Number(row.querySelector('.qty-input')?.value) || 0;
+            const price = Number(row.querySelector('.price-custom')?.value) || 0;
+            const name = row.querySelector('.product-custom')?.value || '';
+            const line = q * price; sub += line;
+            if (detectGstRate(name) === 5) gst5 += line * .05; else gst18 += line * .18;
+        });
+        const taxFactor = targetTaxMode === 'incl' ? (sub + gst5 + gst18) / Math.max(sub, 0.000001) : 1;
+        const exactDiscount = sub > 0 ? (1 - target / (sub * taxFactor)) * 100 : 0;
+        discountInput.value = Math.max(0, Math.min(100, exactDiscount)).toFixed(6);
+        recalcSummary();
+        const discountRupees = sub * (Number(discountInput.value) / 100);
+        const actual = Number(grandTotalDisplay.textContent.replace(/[^0-9.]/g, '')) || 0;
+        const actualTargetBasis = targetTaxMode === 'incl' ? actual : Number(taxableDisplay.textContent.replace(/[^0-9.]/g, '')) || 0;
+        targetFeedback.className = 'parse-feedback success';
+        const qtyRange = best.lines.map(x => x.qty);
+        const minQty = Math.min(...qtyRange), maxQty = Math.max(...qtyRange);
+        targetFeedback.textContent = `Built ${best.lines.length} product lines. Target ${targetTaxMode === 'incl' ? 'including GST' : 'excluding GST'}: ₹${target.toFixed(2)}. Suggested discount: ${Number(discountInput.value).toFixed(2)}% (about ₹${discountRupees.toFixed(2)} off before GST). Quantities selected: ${minQty === maxQty ? `${minQty} pcs each` : `${minQty}–${maxQty} pcs per product`}, set to your preferred ${preferredQty} pcs except where a product minimum is higher. ${targetTaxMode === 'excl' ? `Final total including GST: ₹${actual.toFixed(2)}.` : `Final payable total: ₹${actual.toFixed(2)}.`} Preferred categories are prioritized: Aloe Vera Gel 100–200GM, Face Wash 100, Toner 100, Shampoo 200–300, Body Lotion 100–200GM, Sunscreen SPF 100GM, Scrub 100GM, and Face Serum 30ML. Catalogue labels are used where a size is listed as GM rather than ML. Review the assortment before sending; discount is applied before GST.`;
+        document.getElementById('quoteTable').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    document.getElementById('buildTargetQuote').addEventListener('click', buildToTarget);
+
+    let rowCounter = 0;
+
+    const tableBody = document.getElementById('tableBody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const subtotalDisplay = document.getElementById('subtotalDisplay');
+    const discountDisplay = document.getElementById('discountDisplay');
+    const discountAmountDisplay = document.getElementById('discountAmountDisplay');
+    const taxableDisplay = document.getElementById('taxableDisplay');
+    const gst5Display = document.getElementById('gst5Display');
+    const gst18Display = document.getElementById('gst18Display');
+    const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+    const discountInput = document.getElementById('discountInput');
+
+    discountInput.addEventListener('input', () => {
+        let v = parseFloat(discountInput.value);
+        if (isNaN(v) || v < 0) v = 0;
+        if (v > 100) { v = 100; discountInput.value = 100; }
+        recalcSummary();
+    });
+
+    function buildProductOptionsHTML() {
+        let html = `<option value="">— Select product —</option>`;
+        html += `<optgroup label="📦 Whole Category (generic)">`;
+        GENERIC_OPTIONS.forEach(g => {
+            html += `<option value="generic::${g.label}">${g.label}</option>`;
+        });
+        html += `</optgroup>`;
+        html += `<optgroup label="🔍 Specific Products">`;
+        productNames.forEach(n => {
+            html += `<option value="specific::${n}">${n}</option>`;
+        });
+        html += `</optgroup>`;
+        html += `<option value="__custom__" style="font-weight:700;color:#8a6a2b;">✏️ CUSTOM PRODUCT (enter name)</option>`;
+        return html;
+    }
+
+    function detectGstRate(productNameText) {
+        const t = productNameText.toLowerCase();
+        if (t.includes('shampoo') || t.includes('hair oil') || t.includes('soap')) return 5;
+        return 18;
+    }
+
+    function getRowMoq(row) {
+        const productSelect = row.querySelector('.product-select');
+        const sizeSelect = row.querySelector('.size-select');
+        if (!productSelect || !sizeSelect) return 200;
+        const val = productSelect.value;
+        const size = sizeSelect.value;
+        if (!val || !size || val === '__custom__' || size === '__custom_size__') return 200;
+        let info = null;
+        if (val.startsWith('generic::')) {
+            const label = val.replace('generic::', '');
+            const rep = genericLookup[label];
+            if (rep) {
+                const sizeObj = rep.sizes.find(s => s.size === size);
+                if (sizeObj) info = { moq: rep.moq };
+            }
+        } else if (val.startsWith('specific::')) {
+            const name = val.replace('specific::', '');
+            const entry = priceLookup[`${name}||${size}`];
+            if (entry) info = { moq: entry.moq };
+        }
+        return info && info.moq ? info.moq : 200;
+    }
+
+    function snapQtyToStep(qtyInput, minimum) {
+        let v = parseInt(qtyInput.value, 10);
+        if (isNaN(v)) v = minimum;
+        let snapped = Math.round(v / 50) * 50;
+        if (snapped < minimum) snapped = minimum;
+        if (snapped % 50 !== 0) snapped = Math.ceil(snapped / 50) * 50;
+        qtyInput.value = snapped;
+    }
+
+    function attachRowListeners(row) {
+        const productSelect = row.querySelector('.product-select');
+        const sizeSelect = row.querySelector('.size-select');
+        const qtyInput = row.querySelector('.qty-input');
+
+        if (productSelect) {
+            productSelect.addEventListener('change', () => {
+                const val = productSelect.value;
+                if (val === '__custom__') {
+                    switchProductToCustom(row);
+                    return;
+                }
+                if (!row.querySelector('.size-select')) {
+                    resetRowToStandard(row);
+                    attachRowListeners(row);
+                    return;
+                }
+                const ss = row.querySelector('.size-select');
+                ss.innerHTML = '<option value="">— Select size —</option>';
+                ss.disabled = !val;
+                if (val) {
+                    let sizes = [];
+                    if (val.startsWith('generic::')) {
+                        const label = val.replace('generic::', '');
+                        const rep = genericLookup[label];
+                        if (rep) sizes = rep.sizes;
+                    } else if (val.startsWith('specific::')) {
+                        const name = val.replace('specific::', '');
+                        const prod = PRODUCTS.find(p => p.name === name);
+                        if (prod) sizes = prod.sizes;
+                    }
+                    sizes.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.size;
+                        opt.textContent = s.size;
+                        ss.appendChild(opt);
+                    });
+                    const customOpt = document.createElement('option');
+                    customOpt.value = '__custom_size__';
+                    customOpt.textContent = '✏️ Custom size';
+                    customOpt.style.fontWeight = '700';
+                    customOpt.style.color = '#8a6a2b';
+                    ss.appendChild(customOpt);
+                }
+                const pc = row.querySelector('.price-cell');
+                if (pc) pc.textContent = '—';
+                const lt = row.querySelector('.line-total');
+                if (lt) lt.textContent = '₹0.00';
+                const gc = row.querySelector('.gst-cell');
+                if (gc) gc.innerHTML = '—';
+                const mh = row.querySelector('.moq-hint');
+                if (mh) { mh.textContent = ''; mh.classList.remove('valid'); }
+                if (qtyInput) qtyInput.classList.remove('moq-error');
+                recalcSummary();
+            });
+        }
+
+        if (sizeSelect) {
+            sizeSelect.addEventListener('change', () => {
+                const val = sizeSelect.value;
+                if (val === '__custom_size__') {
+                    switchSizeToCustom(row);
+                    return;
+                }
+                const moq = getRowMoq(row);
+                if (qtyInput) {
+                    qtyInput.min = moq;
+                    snapQtyToStep(qtyInput, moq);
+                }
+                recalcSummary();
+                setTimeout(recalcSummary, 0);
+            });
+        }
+
+        if (qtyInput) {
+            qtyInput.addEventListener('input', recalcSummary);
+            qtyInput.addEventListener('change', () => {
+                const moq = getRowMoq(row);
+                snapQtyToStep(qtyInput, moq);
+                recalcSummary();
+            });
+            qtyInput.addEventListener('focusout', () => {
+                const moq = getRowMoq(row);
+                snapQtyToStep(qtyInput, moq);
+                recalcSummary();
+            });
+        }
+    }
+
+    function normalizeProductText(value) {
+        return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+    function editDistance(a, b) {
+        const row = Array.from({length:b.length + 1}, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+            let prev = row[0]; row[0] = i;
+            for (let j = 1; j <= b.length; j++) {
+                const old = row[j];
+                row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+                prev = old;
+            }
+        }
+        return row[b.length];
+    }
+    function attachProductSearch(row) {
+        const select = row.querySelector('.product-select');
+        if (!select || row.querySelector('.product-search')) return;
+        const id = `productSuggestions${row.dataset.rowId}`;
+        const input = document.createElement('input');
+        input.type = 'text'; input.className = 'product-search'; input.placeholder = 'Type product name…';
+        input.setAttribute('list', id); input.autocomplete = 'off';
+        const list = document.createElement('datalist'); list.id = id;
+        const refreshOptions = query => {
+            const q = normalizeProductText(query);
+            const names = [...productNames, ...GENERIC_OPTIONS.map(g => g.label)];
+            let matches = names;
+            if (q) {
+                matches = names.map(name => {
+                    const n = normalizeProductText(name);
+                    let dist = n.length;
+                    const minLen = Math.max(1, q.length - 2), maxLen = Math.min(n.length, q.length + 2);
+                    for (let len = minLen; len <= maxLen; len++) {
+                        for (let pos = 0; pos <= n.length - len; pos++) dist = Math.min(dist, editDistance(q, n.slice(pos, pos + len)));
+                    }
+                    const contains = n.includes(q);
+                    return {name, score: contains ? 0 : dist};
+                }).filter(x => x.score <= Math.max(1, Math.floor(q.length * .28)))
+                  .sort((a,b) => a.score-b.score || a.name.localeCompare(b.name)).slice(0,30).map(x => x.name);
+                // If no close spellings, offer partial category/name matches.
+                if (!matches.length) matches = names.filter(n => normalizeProductText(n).includes(q.slice(0, Math.max(2, q.length-1)))).slice(0,30);
+            }
+            list.innerHTML = matches.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        };
+        refreshOptions('');
+        select.insertAdjacentElement('afterend', list);
+        select.insertAdjacentElement('afterend', input);
+        select.style.display = 'none';
+        input.addEventListener('input', () => {
+            refreshOptions(input.value);
+            const wanted = normalizeProductText(input.value);
+            const exact = productNames.find(n => normalizeProductText(n) === wanted);
+            const generic = GENERIC_OPTIONS.find(g => normalizeProductText(g.label) === wanted);
+            if (exact) select.value = `specific::${exact}`;
+            else if (generic) select.value = `generic::${generic.label}`;
+            else return;
+            select.dispatchEvent(new Event('change', {bubbles:true}));
+        });
+        input.addEventListener('change', () => {
+            const wanted = normalizeProductText(input.value);
+            const exact = productNames.find(n => normalizeProductText(n) === wanted);
+            const generic = GENERIC_OPTIONS.find(g => normalizeProductText(g.label) === wanted);
+            if (exact) { select.value = `specific::${exact}`; select.dispatchEvent(new Event('change', {bubbles:true})); }
+            else if (generic) { select.value = `generic::${generic.label}`; select.dispatchEvent(new Event('change', {bubbles:true})); }
+        });
+        select.addEventListener('change', () => {
+            if (select.value.startsWith('specific::')) input.value = select.value.slice(10);
+            else if (select.value.startsWith('generic::')) input.value = select.value.slice(9);
+            else if (select.value === '__custom__') input.value = '';
+        });
+    }
+
+    function createRow() {
+        rowCounter++;
+        const tr = document.createElement('tr');
+        tr.dataset.rowId = rowCounter;
+
+        tr.innerHTML = `
+            <td class="sr-no"></td>
+            <td class="product-cell">
+                <select class="product-select" data-rowid="${rowCounter}">
+                    ${buildProductOptionsHTML()}
+                </select>
+            </td>
+            <td class="size-cell">
+                <select class="size-select" data-rowid="${rowCounter}" disabled>
+                    <option value="">— Select size —</option>
+                </select>
+            </td>
+            <td class="price-cell-td">
+                <div class="price-wrap">
+                    <div class="price-display-row">
+                        <span class="price-cell">—</span>
+                        <button class="btn-price-custom" type="button" data-rowid="${rowCounter}" title="Override price manually">Custom price</button>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <input type="number" class="qty-input" value="300" min="50" step="50" data-rowid="${rowCounter}">
+                <span class="moq-hint" data-moq="${rowCounter}"></span>
+            </td>
+            <td class="line-total">₹0.00</td>
+            <td class="gst-cell">—</td>
+            <td>
+                <button class="btn-remove" data-rowid="${rowCounter}" title="Remove row">×</button>
+            </td>
+        `;
+        tableBody.appendChild(tr);
+        attachRowListeners(tr);
+        attachProductSearch(tr);
+        return tr;
+    }
+
+    function createCustomRow(productName, size, price, qty) {
+        rowCounter++;
+        const tr = document.createElement('tr');
+        tr.dataset.rowId = rowCounter;
+
+        tr.innerHTML = `
+            <td class="sr-no"></td>
+            <td class="product-cell">
+                <input type="text" class="custom-input product-custom" placeholder="Product name" value="${escapeHtml(productName)}">
+                <span class="custom-label">Custom product name</span>
+            </td>
+            <td class="size-cell">
+                <input type="text" class="custom-input size-custom" placeholder="Size" value="${escapeHtml(size)}">
+                <span class="custom-label">Custom size</span>
+            </td>
+            <td class="price-cell-td">
+                <div class="price-wrap">
+                    <input type="number" class="custom-input price-custom" placeholder="₹" value="${price}" min="0" step="0.01">
+                    <span class="custom-label">Custom price</span>
+                </div>
+            </td>
+            <td>
+                <input type="number" class="qty-input" value="${qty}" min="50" step="50" data-rowid="${rowCounter}">
+                <span class="moq-hint" data-moq="${rowCounter}"></span>
+            </td>
+            <td class="line-total">₹0.00</td>
+            <td class="gst-cell">—</td>
+            <td>
+                <button class="btn-remove" data-rowid="${rowCounter}" title="Remove row">×</button>
+            </td>
+        `;
+        tableBody.appendChild(tr);
+        attachCustomRowListeners(tr);
+        return tr;
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function attachCustomRowListeners(row) {
+        const qtyInput = row.querySelector('.qty-input');
+        const inputs = row.querySelectorAll('.custom-input');
+        inputs.forEach(inp => {
+            inp.addEventListener('input', recalcSummary);
+        });
+        if (qtyInput) {
+            qtyInput.addEventListener('input', recalcSummary);
+            qtyInput.addEventListener('change', () => {
+                snapQtyToStep(qtyInput, 200);
+                recalcSummary();
+            });
+            qtyInput.addEventListener('focusout', () => {
+                snapQtyToStep(qtyInput, 200);
+                recalcSummary();
+            });
+        }
+    }
+
+    function updateSrNumbers() {
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach((row, idx) => {
+            const srCell = row.querySelector('.sr-no');
+            if (srCell) srCell.textContent = idx + 1;
+        });
+    }
+
+    function switchProductToCustom(row) {
+        const productCell = row.querySelector('.product-cell');
+        productCell.innerHTML = `
+            <input type="text" class="custom-input product-custom" placeholder="Type product name..." value="">
+            <span class="custom-label">Custom product name</span>
+        `;
+        const inp = productCell.querySelector('.product-custom');
+        inp.focus();
+        inp.addEventListener('input', recalcSummary);
+        switchSizeToCustom(row);
+        switchPriceToCustom(row);
+        const qtyInput = row.querySelector('.qty-input');
+        if (qtyInput) {
+            qtyInput.min = 200;
+            snapQtyToStep(qtyInput, 200);
+        }
+        recalcSummary();
+    }
+
+    function switchSizeToCustom(row) {
+        const sizeCell = row.querySelector('.size-cell');
+        sizeCell.innerHTML = `
+            <input type="text" class="custom-input size-custom" placeholder="e.g. 200GM / 50ML" value="">
+            <span class="custom-label">Custom size</span>
+        `;
+        const inp = sizeCell.querySelector('.size-custom');
+        inp.addEventListener('input', recalcSummary);
+        recalcSummary();
+    }
+
+    function switchPriceToCustom(row) {
+        const priceCellTd = row.querySelector('.price-cell-td');
+        const currentPriceText = row.querySelector('.price-cell')?.textContent || '';
+        const currentPrice = parseFloat(currentPriceText.replace('₹', '')) || '';
+
+        priceCellTd.innerHTML = `
+            <div class="price-wrap">
+                <input type="number" class="custom-input price-custom" placeholder="₹" value="${currentPrice}" min="0" step="0.01">
+                <span class="custom-label">Custom price <button class="btn-price-reset" type="button">reset</button></span>
+            </div>
+        `;
+        const inp = priceCellTd.querySelector('.price-custom');
+        inp.focus();
+        inp.addEventListener('input', recalcSummary);
+        priceCellTd.querySelector('.btn-price-reset').addEventListener('click', () => {
+            revertPriceToCatalog(row);
+        });
+        recalcSummary();
+    }
+
+    function revertPriceToCatalog(row) {
+        const productSelect = row.querySelector('.product-select');
+        const sizeSelect = row.querySelector('.size-select');
+        let priceText = '—';
+
+        if (productSelect && sizeSelect && productSelect.value && sizeSelect.value) {
+            const val = productSelect.value;
+            let info = null;
+            if (val.startsWith('generic::')) {
+                const label = val.replace('generic::', '');
+                const rep = genericLookup[label];
+                if (rep) {
+                    const sizeObj = rep.sizes.find(s => s.size === sizeSelect.value);
+                    if (sizeObj) info = { price: sizeObj.price };
+                }
+            } else if (val.startsWith('specific::')) {
+                const name = val.replace('specific::', '');
+                const entry = priceLookup[`${name}||${sizeSelect.value}`];
+                if (entry) info = { price: entry.price };
+            }
+            if (info) priceText = `₹${info.price}`;
+        }
+
+        const priceCellTd = row.querySelector('.price-cell-td');
+        priceCellTd.innerHTML = `
+            <div class="price-wrap">
+                <div class="price-display-row">
+                    <span class="price-cell">${priceText}</span>
+                    <button class="btn-price-custom" type="button" data-rowid="${row.dataset.rowId}" title="Override price manually">Custom price</button>
+                </div>
+            </div>
+        `;
+        const btn = priceCellTd.querySelector('.btn-price-custom');
+        if (btn) {
+            btn.addEventListener('click', () => {
+                switchPriceToCustom(row);
+            });
+        }
+        recalcSummary();
+    }
+
+    function resetRowToStandard(row) {
+        const productCell = row.querySelector('.product-cell');
+        const sizeCell = row.querySelector('.size-cell');
+        const priceCellTd = row.querySelector('.price-cell-td');
+        const rowId = row.dataset.rowId;
+
+        productCell.innerHTML = `
+            <select class="product-select" data-rowid="${rowId}">
+                ${buildProductOptionsHTML()}
+            </select>
+        `;
+        sizeCell.innerHTML = `
+            <select class="size-select" data-rowid="${rowId}" disabled>
+                <option value="">— Select size —</option>
+            </select>
+        `;
+        priceCellTd.innerHTML = `
+            <div class="price-wrap">
+                <div class="price-display-row">
+                    <span class="price-cell">—</span>
+                    <button class="btn-price-custom" type="button" data-rowid="${rowId}" title="Override price manually">Custom price</button>
+                </div>
+            </div>
+        `;
+
+        const moqHint = row.querySelector('.moq-hint');
+        if (moqHint) { moqHint.textContent = ''; moqHint.classList.remove('valid'); }
+        row.querySelector('.qty-input')?.classList.remove('moq-error');
+
+        attachRowListeners(row);
+        attachProductSearch(row);
+    }
+
+    function recalcSummary() {
+        let subtotal = 0;
+        let gst5Total = 0;
+        let gst18Total = 0;
+
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const qtyInput = row.querySelector('.qty-input');
+            const qty = parseInt(qtyInput.value, 10) || 0;
+            const lineTotalCell = row.querySelector('.line-total');
+            const gstCell = row.querySelector('.gst-cell');
+            const moqHint = row.querySelector('.moq-hint');
+            const priceCell = row.querySelector('.price-cell');
+            const priceCustom = row.querySelector('.price-custom');
+            const productCustom = row.querySelector('.product-custom');
+            const sizeCustom = row.querySelector('.size-custom');
+            const productSelect = row.querySelector('.product-select');
+            const sizeSelect = row.querySelector('.size-select');
+
+            let unitPrice = NaN;
+            let gstRate = 18;
+            let moq = 200;
+
+            if (productCustom) {
+                const pName = productCustom.value.trim();
+                const sVal = sizeCustom ? sizeCustom.value.trim() : '';
+                if (priceCustom) unitPrice = parseFloat(priceCustom.value);
+
+                if (!pName || !sVal || isNaN(unitPrice) || unitPrice < 0 || qty < 1) {
+                    if (priceCell) priceCell.textContent = '—';
+                    lineTotalCell.textContent = '₹0.00';
+                    if (gstCell) gstCell.innerHTML = '—';
+                    if (moqHint) { moqHint.textContent = ''; moqHint.classList.remove('valid'); }
+                    qtyInput.classList.remove('moq-error');
+                    return;
+                }
+
+                gstRate = detectGstRate(pName);
+                moq = pName.toLowerCase().includes('soap') ? 500 : 200;
+
+                const lineSubtotal = unitPrice * qty;
+                const gstAmount = lineSubtotal * (gstRate / 100);
+                lineTotalCell.textContent = `₹${(lineSubtotal + gstAmount).toFixed(2)}`;
+                if (gstCell) {
+                    if (gstRate === 5) gstCell.innerHTML = `<span class="gst-tag gst-5">5%</span>`;
+                    else gstCell.innerHTML = `<span class="gst-tag gst-18">18%</span>`;
+                }
+
+                if (qty < moq) {
+                    if (moqHint) { moqHint.textContent = `Min ${moq} pcs`; moqHint.classList.remove('valid'); }
+                    qtyInput.classList.add('moq-error');
+                } else {
+                    if (moqHint) { moqHint.textContent = `✓ ${moq} pcs`; moqHint.classList.add('valid'); }
+                    qtyInput.classList.remove('moq-error');
+                }
+
+                subtotal += lineSubtotal;
+                if (gstRate === 5) gst5Total += gstAmount;
+                else gst18Total += gstAmount;
+                return;
+            }
+
+            if (!productSelect || !sizeSelect) return;
+
+            const selVal = productSelect.value;
+            if (selVal === '__custom__') {
+                switchProductToCustom(row);
+                recalcSummary();
+                return;
+            }
+
+            const size = sizeSelect.value;
+
+            if (!selVal || !size || qty < 1) {
+                if (priceCell) priceCell.textContent = '—';
+                lineTotalCell.textContent = '₹0.00';
+                if (gstCell) gstCell.innerHTML = '—';
+                if (moqHint) { moqHint.textContent = ''; moqHint.classList.remove('valid'); }
+                qtyInput.classList.remove('moq-error');
+                return;
+            }
+
+            let info = null;
+            if (selVal.startsWith('generic::')) {
+                const label = selVal.replace('generic::', '');
+                const rep = genericLookup[label];
+                if (rep) {
+                    const sizeObj = rep.sizes.find(s => s.size === size);
+                    if (sizeObj) info = { price: sizeObj.price, gstRate: rep.gstRate, moq: rep.moq };
+                }
+            } else if (selVal.startsWith('specific::')) {
+                const name = selVal.replace('specific::', '');
+                info = priceLookup[`${name}||${size}`];
+            }
+
+            if (!info) {
+                if (priceCell) priceCell.textContent = '—';
+                lineTotalCell.textContent = '₹0.00';
+                if (gstCell) gstCell.innerHTML = '—';
+                if (moqHint) { moqHint.textContent = ''; moqHint.classList.remove('valid'); }
+                qtyInput.classList.remove('moq-error');
+                return;
+            }
+
+            unitPrice = info.price;
+            gstRate = info.gstRate;
+            moq = info.moq;
+
+            if (priceCustom) {
+                const override = parseFloat(priceCustom.value);
+                if (!isNaN(override) && override >= 0) unitPrice = override;
+            }
+
+            if (priceCell) priceCell.textContent = `₹${unitPrice}`;
+
+            const lineSubtotal = unitPrice * qty;
+            const gstAmount = lineSubtotal * (gstRate / 100);
+            lineTotalCell.textContent = `₹${(lineSubtotal + gstAmount).toFixed(2)}`;
+
+            if (gstCell) {
+                if (gstRate === 5) gstCell.innerHTML = `<span class="gst-tag gst-5">5%</span>`;
+                else gstCell.innerHTML = `<span class="gst-tag gst-18">18%</span>`;
+            }
+
+            if (qty < moq) {
+                if (moqHint) { moqHint.textContent = `Min ${moq} pcs`; moqHint.classList.remove('valid'); }
+                qtyInput.classList.add('moq-error');
+            } else {
+                if (moqHint) { moqHint.textContent = `✓ ${moq} pcs`; moqHint.classList.add('valid'); }
+                qtyInput.classList.remove('moq-error');
+            }
+
+            subtotal += lineSubtotal;
+            if (gstRate === 5) gst5Total += gstAmount;
+            else gst18Total += gstAmount;
+        });
+
+        let discountPct = parseFloat(discountInput.value);
+        if (isNaN(discountPct) || discountPct < 0) discountPct = 0;
+        if (discountPct > 100) discountPct = 100;
+
+        const discountAmount = subtotal * (discountPct / 100);
+        const taxableAmount = subtotal - discountAmount;
+
+        let finalGst5 = 0, finalGst18 = 0;
+        if (subtotal > 0) {
+            const ratio = taxableAmount / subtotal;
+            finalGst5 = gst5Total * ratio;
+            finalGst18 = gst18Total * ratio;
+        }
+
+        const grandTotal = taxableAmount + finalGst5 + finalGst18;
+
+        subtotalDisplay.textContent = `₹${subtotal.toFixed(2)}`;
+        discountDisplay.textContent = `${discountPct}%`;
+        discountAmountDisplay.textContent = `₹${discountAmount.toFixed(2)}`;
+        taxableDisplay.textContent = `₹${taxableAmount.toFixed(2)}`;
+        gst5Display.textContent = `₹${finalGst5.toFixed(2)}`;
+        gst18Display.textContent = `₹${finalGst18.toFixed(2)}`;
+        grandTotalDisplay.textContent = `₹${grandTotal.toFixed(2)}`;
+
+        emptyMessage.style.display = rows.length === 0 ? 'block' : 'none';
+    }
+
+    // ============================================================
+    // BULK PASTE PARSER
+    // ============================================================
+    function parseBulkText() {
+        const raw = document.getElementById('bulkPaste').value;
+        const feedback = document.getElementById('parseFeedback');
+        feedback.className = 'parse-feedback';
+        feedback.textContent = '';
+
+        if (!raw.trim()) {
+            feedback.className = 'parse-feedback warning';
+            feedback.textContent = 'Please paste at least one line.';
+            return;
+        }
+
+        const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        if (lines.length === 0) {
+            feedback.className = 'parse-feedback warning';
+            feedback.textContent = 'No non‑empty lines found.';
+            return;
+        }
+
+        let defaultQty = null;
+        const itemLines = [];
+        lines.forEach(line => {
+            const qtyEachMatch = line.match(/^(\d+)\s*(?:pcs?|pieces?|nos?|numbers?)\s*(?:each|every|all)?$/i);
+            if (qtyEachMatch) {
+                defaultQty = parseInt(qtyEachMatch[1], 10);
+            } else {
+                itemLines.push(line);
+            }
+        });
+
+        let added = 0;
+        const errors = [];
+
+        itemLines.forEach((line, idx) => {
+            const parsed = parseBulkLine(line, defaultQty);
+            if (!parsed) {
+                errors.push(`Line ${idx + 1}: could not parse "${line}"`);
+                return;
+            }
+            createCustomRow(parsed.productName, parsed.size, parsed.price, parsed.qty);
+            added++;
+        });
+
+        updateSrNumbers();
+        recalcSummary();
+
+        if (added > 0) {
+            feedback.className = 'parse-feedback success';
+            let msg = `✅ Added ${added} line${added > 1 ? 's' : ''} to the quotation.`;
+            if (defaultQty !== null) {
+                msg += ` (qty ${defaultQty} pcs applied to lines without explicit qty)`;
+            }
+            if (errors.length > 0) {
+                msg += ` — ${errors.length} line${errors.length > 1 ? 's' : ''} skipped: ` + errors.join(' · ');
+                feedback.className = 'parse-feedback warning';
+            }
+            feedback.textContent = msg;
+            document.getElementById('bulkPaste').value = '';
+        } else {
+            feedback.className = 'parse-feedback error';
+            feedback.textContent = '❌ No lines could be parsed. ' + errors.join(' · ');
+        }
+    }
+
+    function parseBulkLine(line, defaultQty) {
+        if (!line || !line.trim()) return null;
+        let work = ' ' + line.trim() + ' ';
+
+        // Detect product size even when the number and unit are separated or oddly spaced.
+        const sizeRegex = /(\d+(?:\.\d+)?)\s*(millilit(?:er|re)s?|ml|milligrams?|mg|grams?|gm|g|kilograms?|kg|lit(?:er|re)s?|l|oz)\b/i;
+        const sizeMatch = work.match(sizeRegex);
+        if (!sizeMatch) return null;
+        let unit = sizeMatch[2].toLowerCase();
+        const unitMap = {milliliter:'ML', milliliters:'ML', millilitre:'ML', millilitres:'ML', ml:'ML', milligram:'MG', milligrams:'MG', mg:'MG', gram:'GM', grams:'GM', gm:'GM', g:'GM', kilogram:'KG', kilograms:'KG', kg:'KG', liter:'L', liters:'L', litre:'L', litres:'L', l:'L', oz:'OZ'};
+        const size = (sizeMatch[1] + (unitMap[unit] || unit.toUpperCase())).toUpperCase();
+        work = work.replace(sizeMatch[0], ' ');
+
+        let price = null, priceMatchText = null;
+        const pricePatterns = [
+            /(?:@|:|\brate\s*[:=]?\s*)(?:₹|rs\.?|rupees?\s*)?\s*(\d+(?:\.\d+)?)\s*(?:\/-|\/\s*-|rs\.?|rupees?)?/i,
+            /\b(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|\/-|\/\s*-)/i,
+            /(?:₹|rs\.?|rupees?)\s*(\d+(?:\.\d+)?)\s*(?:\/-|\/\s*-)?/i
+        ];
+        for (const re of pricePatterns) {
+            const m = work.match(re);
+            if (m) { price = Number(m[1]); priceMatchText = m[0]; break; }
+        }
+        if (price === null || !Number.isFinite(price) || price < 0) return null;
+        work = work.replace(priceMatchText, ' ');
+
+        let qty = null, qtyMatchText = null;
+        const qtyRegex = /(\d[\d,]*)\s*(?:pcs?|pc\s*\/\s*pcs?|pieces?|nos?\.?|numbers?|units?)\b/i;
+        const qm = work.match(qtyRegex);
+        if (qm) {
+            qty = parseInt(qm[1].replace(/,/g, ''), 10);
+            qtyMatchText = qm[0];
+        } else {
+            const paren = work.match(/\(\s*(\d[\d,]*)\s*(?:pcs?|pieces?|nos?)?\s*\)/i);
+            if (paren) { qty = parseInt(paren[1].replace(/,/g, ''), 10); qtyMatchText = paren[0]; }
+        }
+        if (qty !== null) work = work.replace(qtyMatchText, ' ');
+        else if (defaultQty !== null) qty = defaultQty;
+        else {
+            // Last standalone number is treated as quantity only when no unit was attached.
+            const nums = [...work.matchAll(/\b(\d[\d,]*)\b/g)];
+            if (nums.length) { const last = nums[nums.length - 1]; qty = parseInt(last[1].replace(/,/g, ''), 10); work = work.replace(last[0], ' '); }
+        }
+        if (!Number.isFinite(qty) || qty < 1) return null;
+        const productName = work.replace(/\/\s*pcs?\b/ig, ' ').replace(/[,:\-–—]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s@₹]+|[\s@₹]+$/g, '').trim();
+        if (!productName) return null;
+        return { size, productName, price, qty };
+    }
+
+    document.getElementById('bulkParseBtn').addEventListener('click', parseBulkText);
+    document.getElementById('bulkClearBtn').addEventListener('click', () => {
+        document.getElementById('bulkPaste').value = '';
+        const fb = document.getElementById('parseFeedback');
+        fb.className = 'parse-feedback';
+        fb.textContent = '';
+    });
+
+    // ============================================================
+    // EVENT DELEGATION
+    // ============================================================
+    tableBody.addEventListener('click', (e) => {
+        if (e.target.classList.contains('btn-price-custom')) {
+            const row = e.target.closest('tr');
+            if (row) switchPriceToCustom(row);
+        }
+        if (e.target.classList.contains('btn-remove')) {
+            const row = e.target.closest('tr');
+            if (row) {
+                row.remove();
+                updateSrNumbers();
+                recalcSummary();
+            }
+        }
+    });
+
+    addRowBtn.addEventListener('click', () => {
+        createRow();
+        updateSrNumbers();
+        recalcSummary();
+        const lastRow = tableBody.lastElementChild;
+        if (lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // ============================================================
+    // GENERATE QUOTATION — styled to match the supplied Quotation 671 reference.
+    function escapeQuoteHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function quoteMoney(value) {
+        return Number(value || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    function amountInWordsIndian(amount) {
+        const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+        const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+        function underThousand(n) {
+            let out='';
+            if (n >= 100) { out += ones[Math.floor(n/100)] + ' Hundred '; n%=100; }
+            if (n >= 20) { out += tens[Math.floor(n/10)] + ' '; n%=10; }
+            if (n > 0) out += ones[n] + ' ';
+            return out;
+        }
+        let n = Math.round(Number(amount)||0);
+        if (!n) return 'Zero';
+        const parts=[];
+        const units=[[10000000,'Crore'],[100000,'Lakh'],[1000,'Thousand'],[1,'']];
+        for (const [v,label] of units) { const q=Math.floor(n/v); if(q){parts.push(underThousand(q)+label); n%=v;} }
+        return parts.join(' ').replace(/\s+/g,' ').trim();
+    }
+    function getHsn(item) {
+        const n = item.productName.toLowerCase();
+        if (n.includes('soap')) return '34011190';
+        if (n.includes('shampoo') || n.includes('conditioner')) return '33051090';
+        if (n.includes('hair oil') || n.includes('hair serum')) return '33059090';
+        return '33049990';
+    }
+    document.getElementById('generateQuoteBtn').addEventListener('click', () => {
+        const clientName = document.getElementById('clientName').value.trim() || '________';
+        const clientPhone = document.getElementById('clientPhone').value.trim() || '—';
+        const clientAddress = document.getElementById('clientAddress')?.value.trim() || '—';
+        const clientGstin = document.getElementById('clientGstin')?.value.trim() || '—';
+        const station = document.getElementById('clientStation')?.value.trim() || '—';
+        const quotationNo = document.getElementById('quotationNo')?.value.trim() || '—';
+        const rows = tableBody.querySelectorAll('tr');
+        if (!rows.length) { alert('Please add at least one product to generate a quotation.'); return; }
+
+        let hasError=false; const errorMessages=[]; const lineItems=[];
+        let subtotal=0, gst5Full=0, gst18Full=0, totalQty=0;
+        rows.forEach(row => {
+            const qty = parseInt(row.querySelector('.qty-input')?.value,10)||0;
+            const productCustom=row.querySelector('.product-custom'), sizeCustom=row.querySelector('.size-custom'), priceCustom=row.querySelector('.price-custom');
+            const productSelect=row.querySelector('.product-select'), sizeSelect=row.querySelector('.size-select');
+            let productName='', size='', unitPrice=0, gstRate=18, moq=200;
+            if (productCustom) {
+                productName=productCustom.value.trim(); size=sizeCustom?sizeCustom.value.trim():''; unitPrice=priceCustom?parseFloat(priceCustom.value):NaN;
+                if(!productName||!size||!Number.isFinite(unitPrice)||unitPrice<0){hasError=true;errorMessages.push('A custom row is incomplete (product/size/price).');return;}
+                gstRate=detectGstRate(productName); moq=productName.toLowerCase().includes('soap')?500:200;
+            } else {
+                if(!productSelect||!sizeSelect) return;
+                const val=productSelect.value;
+                if(!val||val==='__custom__'||!sizeSelect.value||sizeSelect.value==='__custom_size__'){hasError=true;errorMessages.push('A product row is missing a selection or has an incomplete custom size.');return;}
+                let isGeneric=false;
+                if(val.startsWith('generic::')){productName=val.replace('generic::','');isGeneric=true;}
+                else if(val.startsWith('specific::')) productName=val.replace('specific::','');
+                size=sizeSelect.value; let info=null;
+                if(isGeneric){const rep=genericLookup[productName];if(rep){const sizeObj=rep.sizes.find(x=>x.size===size);if(sizeObj)info={price:sizeObj.price,gstRate:rep.gstRate,moq:rep.moq};}}
+                else info=priceLookup[`${productName}||${size}`];
+                if(!info){hasError=true;errorMessages.push(`Price not found for "${productName}" (${size}).`);return;}
+                unitPrice=info.price;gstRate=info.gstRate;moq=info.moq;
+                if(priceCustom){const override=parseFloat(priceCustom.value);if(Number.isFinite(override)&&override>=0)unitPrice=override;}
+            }
+            if(qty<moq){hasError=true;errorMessages.push(`"${productName}" (${size}): Qty ${qty} is below MOQ of ${moq} pcs.`);return;}
+            const lineSubtotal=unitPrice*qty, gstAmount=lineSubtotal*gstRate/100;
+            subtotal+=lineSubtotal;totalQty+=qty;if(gstRate===5)gst5Full+=gstAmount;else gst18Full+=gstAmount;
+            lineItems.push({productName,size,qty,unitPrice,gstRate,lineSubtotal,gstAmount,hsn:getHsn({productName})});
+        });
+        if(hasError){alert('Please fix the following before generating:\n\n'+errorMessages.join('\n'));return;}
+        let discountPct=parseFloat(discountInput.value);if(!Number.isFinite(discountPct)||discountPct<0)discountPct=0;if(discountPct>100)discountPct=100;
+        const discountAmount=subtotal*discountPct/100, taxableAmount=subtotal-discountAmount, ratio=subtotal>0?taxableAmount/subtotal:0;
+        const finalGst5=gst5Full*ratio, finalGst18=gst18Full*ratio, grandTotal=taxableAmount+finalGst5+finalGst18;
+        const taxGroups={};
+        let tableRowsHTML='';
+        lineItems.forEach((item,index)=>{
+            const discountedUnit=item.unitPrice*ratio, discountedLine=item.lineSubtotal*ratio;
+            const discountText=discountPct ? `${discountPct.toFixed(2)}%` : '+0+0 %';
+            tableRowsHTML+=`<tr>
+                <td class="text-center">${index+1}.</td>
+                <td class="desc-cell"><strong>${escapeQuoteHtml(item.productName)}</strong><br><span class="sub">${escapeQuoteHtml(item.size)}</span></td>
+                <td class="text-center">${item.hsn}</td><td class="text-center">${item.qty.toFixed(2)}</td><td class="text-center">Pcs</td>
+                <td class="text-right">${quoteMoney(item.unitPrice)}</td><td class="text-center">${discountText}</td>
+                <td class="text-right">${quoteMoney(discountedUnit)}</td><td class="text-right">${quoteMoney(discountedLine)}</td></tr>`;
+            const key=`${item.hsn}|${item.gstRate}`;
+            if(!taxGroups[key])taxGroups[key]={hsn:item.hsn,rate:item.gstRate,qty:0,taxable:0,tax:0};
+            taxGroups[key].qty+=item.qty;taxGroups[key].taxable+=discountedLine;taxGroups[key].tax+=item.gstAmount*ratio;
+        });
+        const taxRows=Object.values(taxGroups).map(g=>`<tr><td class="text-center">${g.hsn}</td><td class="text-center">${g.rate}%</td><td class="text-center">${g.qty.toFixed(2)}</td><td class="text-center">PCS</td><td class="text-right">${quoteMoney(g.taxable)}</td><td class="text-right">${quoteMoney(g.tax)}</td><td class="text-right">${quoteMoney(g.tax)}</td></tr>`).join('');
+        const igst = finalGst5+finalGst18;
+        const igstRows = [finalGst5 > 0 ? `<tr><td colspan="8" class="text-right bold" style="background:#f1f5f9">Add : IGST @ 5.00 %</td><td class="text-right bold" style="background:#f1f5f9">${quoteMoney(finalGst5)}</td></tr>` : '', finalGst18 > 0 ? `<tr><td colspan="8" class="text-right bold" style="background:#f1f5f9">Add : IGST @ 18.00 %</td><td class="text-right bold" style="background:#f1f5f9">${quoteMoney(finalGst18)}</td></tr>` : ''].join('');
+        const quotationHTML=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales Quotation - MAUR HERBALS</title>
+        <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Courier New',Courier,monospace;background:#e5e7eb;display:flex;justify-content:center;padding:20px;color:#111}
+        .quotation{width:1000px;max-width:100%;background:#fff;padding:18px 20px 15px;box-shadow:0 4px 12px rgba(0,0,0,.2);border:1px solid #aaa;font-size:12px;line-height:1.4}
+        .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #222;padding-bottom:6px;margin-bottom:6px}.company-name{font:700 20px Arial,sans-serif;letter-spacing:1px;color:#1a1a1a}
+        .company-details{font:10px/1.5 Arial,sans-serif;text-align:right}.company-details strong{font-size:11px}.quotation-title{font:700 15px Arial,sans-serif;letter-spacing:2px;text-align:center;border:1px solid #333;padding:3px 0;margin:6px 0 8px;background:#f3f3f3;text-transform:uppercase}
+        .meta-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 18px;font-size:11px;border:1px solid #999;padding:6px 8px;margin-bottom:8px;background:#fafafa}.meta-item{display:flex;gap:4px}.meta-label{font-weight:700;white-space:nowrap;min-width:90px}.meta-value{overflow-wrap:anywhere}
+        .address-row{display:flex;gap:12px;margin-bottom:8px}.address-box{flex:1;border:1px solid #999;padding:5px 8px;font-size:11px;background:#fdfdfd}.address-box .label{font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#333;border-bottom:1px solid #ccc;padding-bottom:2px;margin-bottom:3px}.party-mobile{font-size:10px;margin-top:3px}
+        table{width:100%;border-collapse:collapse;font-size:10.5px;margin:8px 0 6px}th{background:#2c3e50;color:#fff;font-weight:700;padding:4px 3px;border:1px solid #1a252f;text-align:center;font-size:10px;letter-spacing:.3px;text-transform:uppercase}td{padding:3px 4px;border:1px solid #888;vertical-align:top}.text-center{text-align:center}.text-right{text-align:right}.bold{font-weight:700}.desc-cell{font-size:10.5px}.desc-cell .sub{font-size:10px;color:#333}
+        .grand-total-row td{background:#dce6f0;font-weight:700;font-size:12px;border:1px solid #555}.tax-summary-table{margin-top:10px;margin-bottom:6px}.tax-summary-table th{background:#3a5a7a;font-size:9.5px;padding:3px 2px}.tax-summary-table td{font-size:10.5px;padding:3px 4px}
+        .amount-words{font-size:11px;font-style:italic;padding:5px 4px;border:1px solid #888;background:#f9f9f9;margin:6px 0;font-weight:600}.bottom-section{display:flex;gap:12px;margin-top:10px;border-top:2px solid #333;padding-top:8px}.bottom-left,.bottom-middle,.bottom-right{border:1px solid #999;padding:6px 8px;font-size:10.5px;background:#fafafa}.bottom-left{flex:1.2}.bottom-middle{flex:1.4}.bottom-right{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:120px}.bank-title,.terms-title{font-weight:700;font-size:11px;text-decoration:underline;margin-bottom:3px}.signature-area{text-align:right;margin-top:12px}.for-company{font-weight:700;font-size:11px;margin-bottom:22px}.auth-sign{font-weight:600;font-size:11px;border-top:1px solid #333;padding-top:3px;display:inline-block;min-width:140px}.receiver-sign{margin-bottom:10px;font-weight:600;font-size:10.5px}
+        @page{size:A4 landscape;margin:10mm}@media print{body{background:#fff;padding:0}.quotation{width:100%;max-width:none;box-shadow:none;border:0;padding:0} .bottom-section{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;break-after:auto}}
+        @media(max-width:700px){body{padding:4px}.quotation{padding:10px}.meta-grid{grid-template-columns:1fr 1fr}.address-row,.bottom-section{flex-direction:column}}
+        </style></head><body><div class="quotation">
+        <div class="header"><div><div class="company-name">MAUR HERBALS</div><div style="font:10px/1.5 Arial,sans-serif;margin-top:2px;color:#333">F-356, PHASE II UDYOG VIHAR, RIICO,<br>SRI GANGANAGAR - 335002</div></div>
+        <div class="company-details"><strong>GSTIN :</strong> 08ABMFM2934Q1ZI<br><strong>Quotation No. :</strong> ${escapeQuoteHtml(quotationNo)}<br><strong>Date :</strong> ${new Date().toLocaleDateString('en-GB')}</div></div>
+        <div class="quotation-title">Sales Quotation</div>
+        <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">GR/RR No. :</span><span>—</span></div><div class="meta-item"><span class="meta-label">Transport :</span><span>—</span></div><div class="meta-item"><span class="meta-label">Vehicle No. :</span><span>—</span></div>
+        <div class="meta-item"><span class="meta-label">Station :</span><span>${escapeQuoteHtml(station)}</span></div><div class="meta-item"><span class="meta-label">E-Way Bill No. :</span><span>—</span></div><div class="meta-item"><span class="meta-label">Sales Person :</span><span>—</span></div>
+        <div class="meta-item"><span class="meta-label">DELIVERY INST :</span><span>—</span></div><div class="meta-item"><span class="meta-label">LOAD TYPE :</span><span>—</span></div><div></div></div>
+        <div class="address-row"><div class="address-box"><div class="label">Quotation to :</div><div><strong>${escapeQuoteHtml(clientName)}</strong></div><div>${escapeQuoteHtml(clientAddress)}</div><div class="party-mobile"><strong>Party Mobile No :</strong> ${escapeQuoteHtml(clientPhone)}</div><div><strong>Party AadhaarNo :</strong> —</div><div><strong>GSTIN / UIN :</strong> ${escapeQuoteHtml(clientGstin)}</div></div>
+        <div class="address-box"><div class="label">Shipped to :</div><div><strong>${escapeQuoteHtml(clientName)}</strong></div><div>${escapeQuoteHtml(clientAddress)}</div><div class="party-mobile"><strong>Party Mobile No :</strong> ${escapeQuoteHtml(clientPhone)}</div><div><strong>Party AadhaarNo :</strong> —</div><div><strong>GSTIN / UIN :</strong> ${escapeQuoteHtml(clientGstin)}</div></div></div>
+        <table><thead><tr><th style="width:32px">S.N.</th><th style="width:180px">Description of Goods</th><th style="width:72px">HSN/SAC Code</th><th style="width:48px">Qty.</th><th style="width:38px">Unit</th><th style="width:62px">List Price</th><th style="width:58px">Discount</th><th style="width:62px">Price</th><th style="width:78px">Amount (₹)</th></tr></thead><tbody>${tableRowsHTML}
+        ${igstRows}
+        <tr class="grand-total-row"><td colspan="3" class="bold">Grand Total</td><td class="text-center bold">${totalQty.toFixed(2)} Pcs</td><td colspan="4"></td><td class="text-right bold">${quoteMoney(grandTotal)}</td></tr></tbody></table>
+        <table class="tax-summary-table"><thead><tr><th>HSN/SAC</th><th>Tax Rate</th><th>Main Qty.</th><th>UOC</th><th>Taxable Amt.</th><th>IGST Amt.</th><th>Total Tax</th></tr></thead><tbody>${taxRows}</tbody></table>
+        <div class="amount-words">Rupees ${amountInWordsIndian(grandTotal)} Only</div>
+        <div class="bottom-section"><div class="bottom-left"><div class="bank-title">Bank Details :</div><div><strong>ICICI BANK, SRI GANGANAGAR</strong></div><div><strong>IFSC CODE:</strong> ICIC0007319</div><div><strong>A/C NO.</strong> 731905000439</div><div><strong>SWIFT CODE-</strong> ICICINBBCTS</div></div>
+        <div class="bottom-middle"><div class="terms-title">Terms &amp; Conditions :</div><div><strong>Incoterm:</strong> EXW</div><div><strong>Payment:</strong> 100% Advance through T.T</div><div class="mt-2">Prices exclusive of transport &amp; outer box.</div></div>
+        <div class="bottom-right"><div class="receiver-sign">Receiver's Signature :</div><div class="signature-area"><div class="for-company">For MAUR HERBALS</div><div class="auth-sign">Authorised Signatory</div></div></div></div>
+        </div><script>window.onload=function(){window.print();};<\/script></body></html>`;
+        const win=window.open('','_blank','width=1100,height=850');
+        if(win){win.document.open();win.document.write(quotationHTML);win.document.close();}
+        else alert('Please allow pop-ups to generate the quotation.');
+    });
+
+    (function init() {
+        createRow();
+        updateSrNumbers();
+        recalcSummary();
+    })();
+
+    // ============================================================
+    // CLIENT DETAILS QUICK PASTE
+    // ============================================================
+    (function () {
+        const $ = id => document.getElementById(id);
+        const box = $('clientPaste'), fb = $('clientFeedback');
+        if (!box) return;
+
+        const LABELS = {
+            name: ['name','firm','firm name','party','party name','company','company name','client','client name','customer','customer name','business name','shop name','m/s','ms'],
+            owner: ['proprietor','owner','contact person','prop','partner','director'],
+            phone: ['mobile','mobile no','mobile number','phone','phone no','phone number','contact','contact no','contact number','mob','mob no','whatsapp','whatsapp no','cell'],
+            gstin: ['gstin','gstin/uin','gstin / uin','gst','gst no','gst number','gstin no','uin'],
+            address: ['address','add','addr','billing address','shipping address','full address','location'],
+            state: ['state'],
+            stateCode: ['state code','code'],
+            station: ['station','city','town','district','dist'],
+            pin: ['pin','pincode','pin code','zip'],
+            email: ['email','e-mail','mail']
+        };
+        const labelMap = {};
+        Object.keys(LABELS).forEach(k => LABELS[k].forEach(l => labelMap[l] = k));
+
+        function parse(text) {
+            const d = {}, ignored = [];
+            let last = null;
+            text.split(/\r?\n/).map(l => l.replace(/\u00a0/g, ' ').trim()).filter(Boolean).forEach(line => {
+                const m = line.match(/^([A-Za-z][A-Za-z \/\.]{0,28}?)\s*[:：=]\s*(.*)$/);
+                if (m) {
+                    const key = labelMap[m[1].trim().toLowerCase().replace(/\.$/, '')];
+                    if (key) { d[key] = (d[key] ? d[key] + ' ' : '') + m[2].trim(); last = key; return; }
+                }
+                // unlabeled line
+                if (last === 'address') { d.address += ', ' + line.replace(/^,+\s*/, ''); return; }
+                if (!d.name && !d.__unl) { d.name = line; d.__unl = true; last = 'name'; return; }
+                ignored.push(line);
+            });
+            delete d.__unl;
+            return { d, ignored };
+        }
+
+        function cleanPhone(raw) {
+            const digits = (raw || '').replace(/\D/g, '');
+            if (digits.length === 10) return { v: digits, ok: true };
+            if (digits.length === 12 && digits.startsWith('91')) return { v: digits.slice(2), ok: true };
+            if (digits.length === 11 && digits.startsWith('0')) return { v: digits.slice(1), ok: true };
+            return { v: (raw || '').trim(), ok: false };
+        }
+
+        function stationFromAddress(addr, state) {
+            if (!addr) return '';
+            const seg = addr.split(',').map(x => x.trim()).filter(Boolean);
+            if (seg.length < 2) return '';
+            let i = seg.length - 1;
+            const stripPin = t => t.replace(/[\s\-–]*\b\d{6}\b\s*$/, '').trim();
+            const lastClean = stripPin(seg[i]);
+            const st = (state || '').toLowerCase();
+            // last segment is "State - PIN" / "State" / only a PIN
+            if (/^\d{6}$/.test(seg[i]) || (st && lastClean.toLowerCase() === st) || (lastClean !== seg[i] && /^[A-Za-z ]+$/.test(lastClean))) {
+                if (/^\d{6}$/.test(seg[i]) || lastClean === '') { i--; if (i >= 0 && st && stripPin(seg[i]).toLowerCase() === st) i--; }
+                else i--;
+                return i >= 0 ? stripPin(seg[i]) : '';
+            }
+            return '';
+        }
+
+        function setField(id, val) {
+            const el = $(id);
+            if (!el || val === undefined || val === null || val === '') return false;
+            el.value = val;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+            el.classList.remove('just-filled'); void el.offsetWidth; el.classList.add('just-filled');
+            return true;
+        }
+
+        function show(type, html) { fb.className = 'parse-feedback ' + type; fb.innerHTML = html; }
+        const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        function fill() {
+            const text = box.value.trim();
+            if (!text) { show('warning', 'Paste the client details first.'); return; }
+            const { d, ignored } = parse(text);
+            const filled = [], warns = [];
+
+            if (d.name && setField('clientName', d.name.trim())) filled.push('Name');
+
+            if (d.phone) {
+                const ph = cleanPhone(d.phone);
+                setField('clientPhone', ph.v); filled.push('Phone');
+                if (!ph.ok) warns.push('Phone number does not look like a 10-digit mobile number — please check it.');
+            }
+
+            if (d.gstin) {
+                const g = d.gstin.replace(/\s+/g, '').toUpperCase();
+                setField('clientGstin', g); filled.push('GSTIN');
+                if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g)) warns.push('GSTIN is not a valid 15-character format — please check it.');
+                else if (d.stateCode && g.slice(0, 2) !== d.stateCode.replace(/\D/g, '').padStart(2, '0')) warns.push('GSTIN starts with ' + g.slice(0, 2) + ' but the pasted State Code is ' + esc(d.stateCode) + '.');
+            }
+
+            let addr = d.address ? d.address.replace(/\s+/g, ' ').trim() : '';
+            if (addr && d.pin && !addr.includes(d.pin.trim())) addr += ' - ' + d.pin.trim();
+            if (addr) { setField('clientAddress', addr); filled.push('Address'); }
+
+            let stationNote = '';
+            if (d.station) { setField('clientStation', d.station.trim()); filled.push('Station'); }
+            else {
+                const st = stationFromAddress(addr, d.state);
+                if (st) { setField('clientStation', st); filled.push('Station'); stationNote = ' Station was taken from the address — change it if needed.'; }
+            }
+
+            const skipped = [];
+            if (d.owner) skipped.push('Proprietor');
+            if (d.state) skipped.push('State');
+            if (d.stateCode) skipped.push('State Code');
+            if (d.email) skipped.push('Email');
+
+            if (!filled.length) { show('error', 'Could not find any details to fill. Use lines like <b>Mobile:</b>, <b>GSTIN:</b>, <b>Address:</b>.'); return; }
+
+            let msg = 'Filled: <b>' + filled.join(', ') + '</b>.' + esc(stationNote);
+            if (skipped.length) msg += '<br>Not used on the quotation: ' + skipped.join(', ') + '.';
+            if (ignored.length) msg += '<br>Ignored lines: ' + ignored.map(esc).join(' | ');
+            if (warns.length) msg += '<br>⚠ ' + warns.join('<br>⚠ ');
+            show(warns.length || ignored.length ? 'warning' : 'success', msg);
+        }
+
+        $('clientFillBtn').addEventListener('click', fill);
+        $('clientClearBtn').addEventListener('click', () => { box.value = ''; fb.className = 'parse-feedback'; box.focus(); });
+        box.addEventListener('paste', () => setTimeout(fill, 30));
+    })();
+</script>
+
+</body>
+</html>
